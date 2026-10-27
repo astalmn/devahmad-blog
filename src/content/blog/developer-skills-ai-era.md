@@ -5,8 +5,7 @@ date: 2026-10-27
 category: "تطوير مهني"
 tags: ["AI", "Software Engineering", "مهارات المطور", "Career"]
 lang: ar
-draft: true
-scheduledAt: "2026-10-27T07:00:00Z"
+draft: false
 ---
 عندما يصبح توليد الكود أسرع، ترتفع قيمة المهارات التي تحدد <mark class="text-highlight">أي كود يجب أن يوجد، وهل هو صحيح، وهل يصلح للإنتاج</mark>.
 
