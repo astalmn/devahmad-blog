@@ -106,7 +106,14 @@ def page(path,title,body,desc='',date=None,img='/assets/cover.png',tool='',head=
 </head><body data-tool="{tool}">{top}<main class="wrap" id="main">{body}</main>{footer}
 <dialog aria-labelledby="dialogtitle" id="modal"><div class="row"><h2 id="dialogtitle"></h2>{navbtn('close',T("إغلاق","Close"),'id="close"')}</div><div id="panel"></div></dialog>
 <div role="status" id="notice"></div></body></html>'''
- if path=='manage':html=html.replace('<head>','<head><meta name="robots" content="noindex">')
+ if full and path=='manage':
+  target='/editor/?tab=orders'
+  label=T('فتح إدارة الطلبات','Open order management')
+  html=f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{label}</title>
+<script>location.replace("{target}")</script><meta http-equiv="refresh" content="0;url={target}"></head>
+<body><h1><a href="{target}">{label}</a></h1></body></html>'''
+ elif path=='manage':html=html.replace('<head>','<head><meta name="robots" content="noindex">')
  if path=='404':html=re.sub(r'<link rel="(canonical|alternate)"[^>]*>','',html).replace('<head>','<head><meta name="robots" content="noindex">')
  put(file,html if full else html.replace('<body data-tool','<body data-demo data-tool'))
 translations={

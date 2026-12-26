@@ -35,7 +35,7 @@ export async function onRequest({request,env}){
     const offset=Number.isSafeInteger(d.offset)&&d.offset>=0?d.offset:0;
     const orders=await rows('SELECT * FROM da_orders ORDER BY id DESC LIMIT 31 OFFSET ?',offset);
     const reviews=await rows("SELECT * FROM da_reviews ORDER BY (state='pending') DESC,id DESC LIMIT 31 OFFSET ?",offset);
-    return response({orders:orders.slice(0,30),reviews:reviews.slice(0,30),more:orders.length>30||reviews.length>30});
+    return response({orders:orders.slice(0,30),reviews:reviews.slice(0,30),moreOrders:orders.length>30,moreReviews:reviews.length>30,more:orders.length>30||reviews.length>30});
    }
    const order=act==='update';
    if(!(order?states:['approved','rejected','pending']).includes(d.state)||!Number.isSafeInteger(d.id))return fail(400);
