@@ -1,0 +1,12 @@
+[
+ ["qr","رمز QR","QR generator","حوّل نصًا أو رابطًا إلى صورة قابلة للتنزيل.","Turn text or a link into a downloadable image.","qr"],
+ ["json","تنسيق JSON","JSON formatter","نسّق البيانات وتحقق من صحتها أو اضغطها.","Validate, format and minify JSON data.","code"],
+ ["bases","تحويل الأنظمة العددية","Base converter","حوّل الأعداد الصحيحة بين الثنائي والعشري والسداسي عشر.","Convert integers between binary, decimal and hexadecimal.","binary"],
+ ["subnet","حاسبة الشبكات","Subnet calculator","احسب نطاق العناوين وقناع شبكة IPv4.","Find the IPv4 network mask and address range.","network"],
+ ["color","محوّل الألوان","Color converter","اختر لونًا واحصل على قيم HEX وRGB وHSL.","Pick a color and see HEX, RGB and HSL values.","color"],
+ ["play","محرّر الويب","Web playground","جرّب HTML وCSS وJavaScript في معاينة معزولة.","Try HTML, CSS and JavaScript in an isolated preview.","term"],
+ ["words","عدّاد الكلمات","Word counter","احسب الكلمات والأحرف والأسطر أثناء الكتابة.","Count words, characters and lines as you type.","book"],
+ ["base64","تحويل Base64","Base64 codec","رمّز نصوص UTF-8 أو استعد النص الأصلي.","Encode and decode UTF-8 text.","code"],
+ ["logic","محاكي البوابات المنطقية","Logic gates","غيّر المدخلات وراقب الناتج وجدول الحقيقة.","Toggle inputs and explore a live truth table.","cpu"],
+ ["units","تحويل الوحدات","Unit converter","حوّل وحدات الطول والكتلة والحرارة والبيانات.","Convert length, mass, temperature and data units.","swap"]
+]

@@ -1,0 +1,16 @@
+{
+ "search": "Search the site",
+ "ask": "Ask Ahmad",
+ "theme": [
+  "Dark",
+  "Light",
+  "Automatic"
+ ],
+ "empty": "No results found.",
+ "copied": "Copied",
+ "send": "Ask",
+ "offline": "Unable to load data. Try again when online.",
+ "local": "Local assistant using only information from this site.",
+ "prompt": "Ask about Ahmad, projects or services",
+ "unknown": "Try asking about Ahmad, skills, projects, services or contact details."
+}

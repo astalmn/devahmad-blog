@@ -3,3 +3,12 @@ dist/
 .astro/
 .env
 .DS_Store
+site/
+node_modules/
+captures/
+__pycache__/
+*.tmp.js
+DevAhmad-Preview.html
+.dev.vars*
+.env*
+.wrangler/

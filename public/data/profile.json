@@ -1,0 +1,5 @@
+{
+ "name":"DevAhmad","email":"astalahmadmn@gmail.com","github":"https://github.com/astalmn","whatsapp":"https://wa.me/972567202165","domain":"https://devahmad-blog.pages.dev","cv":"",
+ "intro":["أنا أحمد، مطوّر ويب ومهندس أنظمة ذكية. أبني تطبيقات عربية وأشارك هنا ما أتعلّمه من تطويرها، من أول سطر برمجي حتى النشر.","I’m Ahmad, a web developer and intelligent systems engineer. I build Arabic apps and write about what I learn along the way, from the first line of code to deployment."],
+ "skills":["TypeScript","JavaScript","React","HTML5","CSS3","Astro","Cloudflare","Supabase","Workers AI"]
+}
