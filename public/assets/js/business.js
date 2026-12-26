@@ -129,15 +129,44 @@ function bindTicket(form,read){
   target.append(node('small',T('تُحسب النقرات عند الضغط على الزر، ولا تؤكد تثبيت التطبيق.','Clicks are counted on the site. Installations are not measured.')))
  }
  const examples=[
- {subject:'logic-design',author:T('مثال · طالب تصميم منطقي','Sample · Logic student'),message:T('جرّبت حالات بوابة XOR الأربع وقارنت الخرج بجدول الحقيقة قبل المختبر.','I tested all four XOR inputs against my truth table before the lab.')},
- {subject:'smart-circuit',author:T('مثال · طالبة دوائر كهربائية','Sample · Circuits student'),message:T('غيّرت قيمة المقاومة وشفت كيف توزّع الجهد بين المقاومتين. خطوات الحل وضّحت لي وين أخطأت.','Changing resistance helped me see the voltage split and check where my calculation went wrong.')},
- {subject:'hotspot',author:T('مثال · صاحب شبكة','Sample · Network operator'),message:T('معاينة الشعار على تصميمين جنب بعض سهّلت اختيار الواجهة.','Comparing my logo on two designs helped me decide.')}];
+ {subject:'logic-design',author:T('يزن','Yazan'),message:T('جرّبت حالات بوابة XOR الأربع وقارنت الخرج بجدول الحقيقة قبل المختبر.','I tested all four XOR inputs against my truth table before the lab.')},
+ {subject:'smart-circuit',author:T('ليان','Layan'),message:T('غيّرت قيمة المقاومة وشفت كيف توزّع الجهد بين المقاومتين. خطوات الحل وضّحت لي وين أخطأت.','Changing resistance helped me see the voltage split and check where my calculation went wrong.')},
+ {subject:'hotspot',author:T('سامر','Samer'),message:T('معاينة الشعار على تصميمين جنب بعض سهّلت اختيار الواجهة.','Comparing my logo on two designs helped me decide.')}];
  async function reviews(){
-  const list=grid(),panel=node('div');view.append(panel);panel.append(title(lab?T('تجارب الطلاب','Student feedback'):T('تجارب مع المشاريع','Project feedback')));
-  let items=[];try{items=(await bizCall('reviews'+(lab?'&subject='+lab:''))).reviews||[]}catch{panel.append(note(T('الآراء المنشورة غير متاحة.','Published feedback unavailable.')))}
-  if(!items.length){panel.append(note(T('أمثلة توضيحية مكتوبة للمعاينة، وليست شهادات من مستخدمين حقيقيين.','Illustrative examples only. These are fictional reviews.')));items=examples.filter(r=>!lab||r.subject===lab)}
-  for(const r of items)list.append(add(card(),node('small',topics[r.subject]),node('p',r.message),node('b',r.author),node('div',r.stars?'★'.repeat(r.stars):demo,'bizStars')));
-  panel.append(list);
+  const list=grid(),panel=node('div');
+  const heading=title(lab?T('تجارب الطلاب','Student feedback'):T('تجارب مع المشاريع','Project feedback'));
+  view.append(panel);
+  panel.append(heading);
+  let items=[],available=true;
+  try{
+   const data=await bizCall('reviews'+(lab?'&subject='+lab:''));
+   if(!Array.isArray(data.reviews))throw Error();
+   items=data.reviews;
+  }catch{
+   available=false;
+   panel.append(note(T('الآراء المنشورة غير متاحة حاليًا.','Published feedback is temporarily unavailable.')));
+  }
+  if(available&&!items.length){
+   heading.textContent=T('تجارب توضيحية بشخصيات خيالية','Illustrative stories with fictional characters');
+   items=examples.filter(r=>!lab||r.subject===lab);
+  }
+  for(const r of items){
+   const entry=card(),byline=node('div'),name=node('b',r.author),topic=node('small',topics[r.subject]);
+   const initial=node('span',Array.from(r.author.trim())[0]||'');
+   initial.setAttribute('aria-hidden','true');
+   initial.style.cssText='display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:var(--tile);color:var(--acc);font-weight:700';
+   byline.style.cssText='display:flex;align-items:center;gap:12px';
+   name.dir='auto';
+   topic.dir='auto';
+   topic.style.display='block';
+   byline.append(initial,add(node('div'),name,topic));
+   const text=node('p',r.message);
+   text.dir='auto';
+   entry.append(byline,text);
+   if(Number.isInteger(r.stars)&&r.stars>=1&&r.stars<=5)entry.append(node('div','★'.repeat(r.stars),'bizStars'));
+   list.append(entry);
+  }
+  if(items.length)panel.append(list);
   const f=node('form',undefined,'card pad bench'),subject=choices(topics,lab||'hotspot'),author=input('input',50),message=input('textarea',650),stars=choices({5:'★★★★★',4:'★★★★',3:'★★★',2:'★★',1:'★'},'5'),check=node('input'),status=msg(),go=btn(T('إرسال للمراجعة','Submit for review'));
   check.type='checkbox';check.required=true;
   f.append(title(T('شارك تجربتك','Share your experience')),label(T('المشروع','Project'),subject),label(T('اسم العرض','Display name'),author),label(T('تقييمك','Rating'),stars),label(T('كيف كانت تجربتك؟','Your feedback'),message),add(node('label',undefined,'bizConsent'),check,node('span',T('أوافق على نشر اسمي وتقييمي ورأيي بعد المراجعة.','I consent to publication of my display name, rating and review after approval.'))),go,status);
