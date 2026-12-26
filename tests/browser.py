@@ -39,8 +39,11 @@ with sync_playwright() as pw:
  p.goto(host+'/blog/programming-roadmap-2026/');p.click('#save');assert p.get_attribute('#save','aria-pressed')=='true'
  p.goto(host+'/projects/');p.click('[data-filter=ai]');assert p.locator('.pr:visible').count()==1
  p.goto(host+'/apps/athkari/');p.click('[data-page=tasbih]');p.click('#tap')
- p.goto(host+'/apps/noor-quran/');p.evaluate("document.querySelector('#quranSearch').value='الكوثر';document.querySelector('#searchBtn').click()")
- p.wait_for_function("document.querySelector('#searchResults').textContent.includes('الآية')")
+ p.goto(host+'/apps/noor-quran/')
+ p.click('[data-page="search"]')
+ p.fill('#quranSearch','الكوثر')
+ p.click('#searchBtn')
+ p.wait_for_selector('#results [data-do="open:108:1"]')
  q=b.new_page()
  q.goto(host+'/')
  q.evaluate('navigator.serviceWorker.ready')
