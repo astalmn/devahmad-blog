@@ -1,0 +1,162 @@
+[
+ {
+  "terms": [
+   "من هو",
+   "مين",
+   "احمد",
+   "نفسك",
+   "who",
+   "about",
+   "ahmad"
+  ],
+  "q": [
+   "من هو أحمد؟",
+   "Who is Ahmad?"
+  ],
+  "key": "intro",
+  "path": "about"
+ },
+ {
+  "terms": [
+   "مهار",
+   "لغات",
+   "تقنيات",
+   "تقنيه",
+   "يستخدم",
+   "stack",
+   "skill",
+   "technology",
+   "technologies",
+   "tools"
+  ],
+  "q": [
+   "ما مهاراته؟",
+   "Skills"
+  ],
+  "key": "skills",
+  "path": "about"
+ },
+ {
+  "terms": [
+   "مشروع",
+   "مشاريع",
+   "تطبيق",
+   "اعمال",
+   "projects",
+   "apps",
+   "work"
+  ],
+  "q": [
+   "ما مشاريعه؟",
+   "Projects"
+  ],
+  "text": [
+   "لتجارب الهندسة جرّب Logic Design Lab وSmart Circuit Lab. للمحادثة والكتابة عندك Ask DevAhmad AI، وللأذكار والقراءة أذكاري ونور القرآن.",
+   "Try Logic Design Lab and Smart Circuit Lab for engineering, Ask DevAhmad AI for writing, and Athkari and Noor Quran for daily reading."
+  ],
+  "path": "projects"
+ },
+ {
+  "terms": [
+   "خدم",
+   "خدمات",
+   "تصميم",
+   "تطوير",
+   "services",
+   "hire",
+   "build",
+   "price",
+   "سعر"
+  ],
+  "q": [
+   "ما الخدمات؟",
+   "Services"
+  ],
+  "text": [
+   "تطوير مواقع وتطبيقات ويب وتصميم واجهات ودمج الذكاء الاصطناعي وبناء أدوات وأنظمة مخصصة. يمكن مراجعة تفاصيل طلبك قبل فتح واتساب.",
+   "Web development, interface design, AI integrations, developer tools and custom systems. Review your brief before opening WhatsApp."
+  ],
+  "path": "services"
+ },
+ {
+  "terms": [
+   "تواصل",
+   "واتس",
+   "بريد",
+   "اتصل",
+   "contact",
+   "mail",
+   "whatsapp"
+  ],
+  "q": [
+   "كيف أتواصل معه؟",
+   "Contact"
+  ],
+  "key": "email",
+  "path": "contact"
+ },
+ {
+  "terms": [
+   "قران",
+   "quran"
+  ],
+  "text": [
+   "نور القرآن تطبيق للقراءة والبحث وحفظ الآيات. يمكنك تجربته من صفحة المشروع.",
+   "Noor Quran supports reading, searching and saving verses."
+  ],
+  "path": "projects/noor-quran"
+ },
+ {
+  "terms": [
+   "اذكار",
+   "مسبحه",
+   "athkari"
+  ],
+  "text": [
+   "أذكاري يجمع الأذكار اليومية والمسبحة مع حفظ التقدم على جهازك.",
+   "Athkari combines daily remembrance with a counter and on-device progress."
+  ],
+  "path": "projects/athkari"
+ },
+ {
+  "terms": [
+   "بلس",
+   "zaka",
+   "devahmad ai",
+   "gemini"
+  ],
+  "text": [
+   "Ask DevAhmad AI منصة للكتابة والترجمة والبرمجة عبر المحادثة، وتحتاج المحادثة إلى تفعيل Gemini على الخادم.",
+   "Ask DevAhmad AI is a chat interface for writing, translating and programming, with Gemini when configured."
+  ],
+  "path": "projects/zaka-plus"
+ },
+ {
+  "terms": [
+   "logic design",
+   "بوابات",
+   "كارنوف",
+   "تصميم منطقي"
+  ],
+  "text": [
+   "جرّب البوابات وخرائط كارنوف في Logic Design Lab، أو نزّل التطبيق لأندرويد.",
+   "Explore gates and Karnaugh maps in Logic Design Lab or download it for Android."
+  ],
+  "path": "projects/logic-design"
+ },
+ {
+  "terms": [
+   "smart circuit",
+   "دائره",
+   "دوائر",
+   "دارات",
+   "كهرباء",
+   "كيرشوف"
+  ],
+  "text": [
+   "في Smart Circuit Lab بتقدر ترسم دائرة وتتابع الجهد والتيار وخطوات الحل.",
+   "Draw a circuit and explore voltages, currents and solution steps in Smart Circuit Lab."
+  ],
+  "path": "projects/smart-circuit"
+ }
+]

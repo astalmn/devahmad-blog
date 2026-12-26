@@ -1,3 +1,4 @@
+import { onRequestGet as editorStatus } from './editor-status.js';
 const MAX_NAME = 80, MAX_EMAIL = 160, MAX_TEXT = 2000;
 const MAX_BODY_BYTES = 8192;
 const WINDOW_SECONDS = 600;
@@ -30,37 +31,89 @@ async function takeRateLimitSlot(db, key, now) {
   return { allowed: result.meta?.changes === 1, retryAfter: windowStart + WINDOW_SECONDS - now };
 }
 
-export async function onRequest({ request, env }) {
-  try {
-    if (!env.COMMENTS_DB) return json({ error: 'comments unavailable' }, 503);
-    if (request.method === 'GET') {
-      const page = new URL(request.url).searchParams.get('page');
-      if (!page || page.length > 200) return json({ error: 'invalid page' }, 400);
-      const { results } = await env.COMMENTS_DB.prepare("SELECT id,name,content,created_at FROM comments WHERE page_id=? AND status='approved' ORDER BY created_at DESC LIMIT 100").bind(page).all();
-      return json({ comments: results });
-    }
-    if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405, { Allow: 'GET, POST' });
-    if (!validOrigin(request)) return json({ error: 'forbidden' }, 403);
-    if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return json({ error: 'expected JSON' }, 415);
-    if (Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) return json({ error: 'request too large' }, 413);
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ error: 'request too large' }, 413);
-    let body;
-    try { body = JSON.parse(raw); } catch { return json({ error: 'invalid JSON' }, 400); }
-    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'invalid JSON object' }, 400);
-    const page = clean(body.page_id, 200), title = clean(body.article_title, 200), name = clean(body.name, MAX_NAME), email = clean(body.email, MAX_EMAIL), content = clean(body.content, MAX_TEXT);
-    if (!page || !title || !name || !content) return json({ error: 'required fields' }, 400);
-    if (content.length < 3) return json({ error: 'comment too short' }, 400);
-    // Cloudflare supplies CF-Connecting-IP. Never trust a caller-controlled X-Forwarded-For header.
-    const ip = request.headers.get('CF-Connecting-IP');
-    if (!ip || !env.COMMENT_RATE_LIMIT_SECRET) return json({ error: 'comment protection unavailable' }, 503);
-    const key = await hashAddress(ip, env.COMMENT_RATE_LIMIT_SECRET);
-    const limit = await takeRateLimitSlot(env.COMMENTS_DB, key, Math.floor(Date.now() / 1000));
-    if (!limit.allowed) return json({ error: 'too many comments' }, 429, { 'Retry-After': String(limit.retryAfter) });
-    const status = moderationStatus(name, content);
-    await env.COMMENTS_DB.prepare('INSERT INTO comments(page_id,article_title,name,email,content,status) VALUES(?,?,?,?,?,?)').bind(page, title, name, email, content, status).run();
-    return status === 'approved' ? json({ success: true, message: 'تم نشر التعليق' }) : json({ success: true, message: 'تم استلام التعليق' });
-  } catch {
-    return json({ error: 'server error' }, 500);
+const pathOK=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,150}$/.test(s);
+const visible=`WITH RECURSIVE visible(id,depth) AS (
+ SELECT c.id,0 FROM comments c WHERE c.page_id=? AND c.status='approved'
+ AND NOT EXISTS(SELECT 1 FROM comment_replies r WHERE r.comment_id=c.id)
+ UNION ALL
+ SELECT c.id,v.depth+1 FROM visible v JOIN comment_replies r ON r.parent_id=v.id
+ JOIN comments c ON c.id=r.comment_id WHERE c.page_id=? AND c.status='approved' AND v.depth<12
+)`;
+const isOwner=async(request,env)=>{
+ if(!request.headers.get('Cookie')?.includes('editor_session='))return false;
+ const auth=await editorStatus({request,env});
+ return auth.ok&&(await auth.json()).authenticated===true;
+};
+function tokenFor(request){
+ const m=request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-da_view=([a-f\d-]{36})(?:;|$)/i);
+ return m?.[1]||null;
+}
+export async function onRequest({request,env}){
+ const db=env.COMMENTS_DB,secret=env.COMMENT_RATE_LIMIT_SECRET;
+ if(!db||!secret)return json({error:'unavailable'},503);
+ try{
+  const cookie=tokenFor(request);
+  if(request.method==='GET'){
+   const page=new URL(request.url).searchParams.get('page');
+   if(!pathOK(page))return json({error:'page'},400);
+   const visitor=cookie||crypto.randomUUID();
+   const key=await hashAddress('viewer:'+visitor,secret);
+   const {results}=await db.prepare(visible+`
+    SELECT c.id,c.name,c.content,c.created_at,r.parent_id,
+    (SELECT count(*) FROM comment_likes WHERE comment_id=c.id) AS likes,
+    EXISTS(SELECT 1 FROM comment_likes WHERE comment_id=c.id AND visitor=?) AS liked,
+    EXISTS(SELECT 1 FROM author_hearts WHERE comment_id=c.id) AS heart
+    FROM visible v JOIN comments c ON c.id=v.id LEFT JOIN comment_replies r ON r.comment_id=c.id
+    ORDER BY c.id ASC`).bind(page,page,key).all();
+   const headers=cookie?{}:{'Set-Cookie':'__Host-da_view='+visitor+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000'};
+   return json({comments:results,owner:await isOwner(request,env)},200,headers)
   }
+  if(request.method!=='POST')return json({error:'method'},405);
+  if(!validOrigin(request))return json({error:'origin'},403);
+  if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return json({error:'format'},415);
+  if(+request.headers.get('Content-Length')>MAX_BODY_BYTES)return json({error:'size'},413);
+  const raw=await request.text();if(new TextEncoder().encode(raw).length>MAX_BODY_BYTES)return json({error:'size'},413);
+  let b;try{b=JSON.parse(raw)}catch{return json({error:'input'},400)}
+  const page=b?.page_id,action=b?.action??'comment';
+  if(!pathOK(page)||!['comment','like','heart'].includes(action))return json({error:'input'},400);
+  const react=action!=='comment',id=react?b.id:b.parent_id;
+  if((react||id!=null)&&(!Number.isSafeInteger(id)||id<1))return json({error:'id'},400);
+  if(react&&typeof b.active!=='boolean')return json({error:'value'},400);
+  if(action==='heart'&&!await isOwner(request,env))return json({error:'owner'},403);
+  if(action==='like'&&!cookie)return json({error:'cookie'},409);
+  const ip=request.headers.get('CF-Connecting-IP');
+  if(!ip)return json({error:'protection'},503);
+  const now=Math.floor(Date.now()/1000);
+  if(id!=null){
+   const target=await db.prepare(visible+' SELECT depth FROM visible WHERE id=?').bind(page,page,id).first();
+   if(!target)return json({error:'target'},404);
+   if(!react&&target.depth>=12)return json({error:'depth'},422)
+  }
+  if(react){
+   const key=await hashAddress('viewer:'+cookie,secret);
+   if(action==='like'){
+    const limitKey=await hashAddress('reaction:'+ip,secret);
+    const limiter=await db.prepare('INSERT INTO comment_rate_limits(client_key,window_start,count) VALUES (?,?,1) ON CONFLICT(client_key,window_start) DO UPDATE SET count=count+1 WHERE count<90').bind(limitKey,Math.floor(now/600)*600).run();
+    if(!limiter.meta.changes)return json({error:'limit'},429);
+    const sql=b.active?'INSERT OR IGNORE INTO comment_likes(comment_id,visitor) VALUES (?,?)':'DELETE FROM comment_likes WHERE comment_id=? AND visitor=?';
+    await db.prepare(sql).bind(id,key).run()
+   }else{
+    const sql=b.active?'INSERT OR IGNORE INTO author_hearts(comment_id) VALUES (?)':'DELETE FROM author_hearts WHERE comment_id=?';
+    await db.prepare(sql).bind(id).run()
+   }
+   return json({success:true})
+  }
+  const name=clean(b.name,MAX_NAME),content=clean(b.content,MAX_TEXT),email=clean(b.email,MAX_EMAIL),title=clean(b.article_title,200);
+  if(!name||!title||content.length<3||b.content.length>MAX_TEXT)return json({error:'input'},400);
+  const slot=await takeRateLimitSlot(db,await hashAddress(ip,secret),now);
+  if(!slot.allowed)return json({error:'limit'},429,{'Retry-After':String(slot.retryAfter)});
+  const status=moderationStatus(name,content);
+  const insert=db.prepare('INSERT INTO comments(page_id,article_title,name,email,content,status) VALUES(?,?,?,?,?,?)').bind(page,title,name,email,content,status);
+  let receipt;
+  if(id!=null){
+   // Same D1 transaction. A missing parent rolls the entire insert back.
+   [receipt]=await db.batch([insert,db.prepare('INSERT INTO comment_replies(comment_id,parent_id) VALUES(last_insert_rowid(),(SELECT id FROM comments WHERE id=? AND page_id=? AND status=\'approved\'))').bind(id,page)])
+  }else receipt=await insert.run();
+  return json({success:true,visible:status==='approved',commentId:receipt?.meta?.last_row_id})
+ }catch{return json({error:'storage'},503)}
 }

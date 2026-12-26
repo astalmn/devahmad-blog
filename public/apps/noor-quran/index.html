@@ -91,7 +91,18 @@
     @media(max-width:900px){.sidebar{transform:translateX(110%);transition:.25s}.sidebar.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}[dir=ltr] .sidebar{transform:translateX(-110%)}[dir=ltr] .sidebar.open{transform:none}.main{width:100%;margin:0!important}.topbar{padding:0 17px}.mobile-menu{display:inline-flex}.content{padding:20px 15px}.audio-dock{left:0;padding:9px 12px}.audio-info{min-width:105px}.volume{display:none}}
     @media(max-width:600px){.hero{padding:25px 20px}.hero h1{font-size:30px}.hero-row{display:block}.hero .primary-btn{margin-top:20px}.stats-grid{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}.reader-head-top{align-items:flex-start}.reader-title{font-size:26px}.reader-actions{flex-wrap:wrap}.ayah-list{padding:5px 10px}.ayah{padding:20px 3px}.ayah-text{font-size:calc(var(--ayah-size) - 2px)}.audio-dock{gap:7px}.audio-progress{min-width:45px}.surah-grid{grid-template-columns:1fr 1fr}.surah-card{padding:11px}.surah-card h3{font-size:18px}.surah-number{width:31px;height:31px;flex-basis:31px}}
     @media(max-width:380px){.surah-grid{grid-template-columns:1fr}.topbar-title{font-size:15px}}
-  </style>
+  
+.wird{display:grid;gap:14px;border:1px solid var(--border);border-radius:22px;padding:clamp(16px,3vw,28px);margin-block:18px;background:linear-gradient(115deg,var(--surface),var(--surface-2));box-shadow:var(--shadow)}
+.wird h2,.wird p{margin:0}.wirdRow{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.wird progress{width:100%;height:12px;accent-color:var(--primary)}.wird strong{color:var(--primary)}
+#wirdGoal{width:auto;padding:6px 10px}.wird button,#readTools button{min-height:42px}
+#readTools{position:sticky;top:0;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:12px}
+#readTools strong{margin-inline-end:auto;font-size:14px}#view-reader.quiet .reader-head,#view-reader.quiet .ayah-tools button:not([data-action=read]){display:none}
+#view-reader.quiet .ayah{max-width:780px;margin:auto;padding-block:16px}
+.ayah-tools [data-action=read][aria-pressed=true]{background:var(--primary);color:var(--surface)}
+.ayah{scroll-margin-top:150px}.stat,.main,.content,.surah-card{min-width:0}
+@media(max-width:570px){.stats-grid{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px;display:block;text-align:center}.stat .stat-icon{display:none}.stat span{font-size:11px}.hero h1{font-size:23px}.content{padding-inline:12px}#readTools strong{width:100%}.wirdRow{gap:8px}#readTools button{padding:8px 10px}}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -118,7 +129,12 @@
           <div class="hero">
             <div class="hero-row"><div><h1>السلام عليكم ورحمة الله</h1><p>اقرأ القرآن الكريم بالرسم العثماني، استمع للتلاوة، وابحث عن الآيات بسهولة وطمأنينة.</p></div><button class="primary-btn" id="continueBtn">ابدأ القراءة</button></div>
           </div>
-          <div class="stats-grid">
+          <div class="wird">
+ <div class="wirdRow"><h2>وِرد اليوم</h2><label>هدفي <select id="wirdGoal" aria-label="عدد آيات الورد"><option value="5">٥ آيات</option><option value="10">١٠ آيات</option><option value="20">٢٠ آية</option><option value="50">٥٠ آية</option><option value="100">١٠٠ آية</option></select></label></div>
+ <div class="wirdRow"><strong id="wirdLabel" aria-live="polite"></strong><span id="wirdPercent"></span></div>
+ <progress id="wirdBar" aria-label="إنجاز الورد"></progress><p class="muted">اختر «قرأتُها» عند إتمام الآية. تُحسب كل آية مرة واحدة في اليوم على هذا الجهاز.</p>
+ <div class="wirdRow"><button class="primary-btn" id="resumeGoal">متابعة الورد</button><span id="wirdNext"></span></div></div>
+ <div class="stats-grid">
             <div class="stat"><div class="stat-icon">▤</div><div><strong>114</strong><span>سورة</span></div></div>
             <div class="stat"><div class="stat-icon">◌</div><div><strong>30</strong><span>جزءًا</span></div></div>
             <div class="stat"><div class="stat-icon">♡</div><div><strong id="bookmarkCount">0</strong><span>آية محفوظة</span></div></div>
@@ -135,7 +151,8 @@
         </section>
 
         <section class="view" id="view-reader">
-          <div id="readerContainer"><div class="empty">اختر سورة من الفهرس لعرضها.</div></div>
+          <div class="wirdRow" id="readTools"><strong id="readCount"></strong><button id="quiet" class="outline-btn" aria-pressed="false">قراءة هادئة</button><button class="outline-btn" data-go-view="home">وِرد اليوم</button></div>
+ <div id="readerContainer"><div class="empty">اختر سورة من الفهرس لعرضها.</div></div>
         </section>
 
         <section class="view" id="view-search">
@@ -228,7 +245,7 @@
       const titles={home:"الرئيسية والقراءة",index:"فهرس السور",reader:"القراءة",search:"البحث في القرآن",bookmarks:"المحفوظات",settings:"الإعدادات والمصادر"};
       $("topbarTitle").textContent=titles[view] || "نور القرآن";
       $("sidebar").classList.remove("open");
-      if(view==="bookmarks") renderBookmarks();if(view==="home")renderContinue();
+      if(view==="bookmarks") renderBookmarks();if(view==="home"){renderContinue();drawGoal()}
     }
     function renderSurahCards(container, list){
       if(!list.length){container.innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد سور مطابقة.</div>';return;}
@@ -261,7 +278,7 @@
       try { const surah=await loadSurah(number); state.currentSurah=surah;state.currentAyahIndex=Math.max(0,Math.min(targetAyah-1,surah.ayahs.length-1));storageSet(STORAGE.last,{surah:number,ayah:state.currentAyahIndex+1});renderReader(surah);setTimeout(()=>{const target=$("ayah-"+number+"-"+(state.currentAyahIndex+1));if(target)target.scrollIntoView({behavior:"smooth",block:"center"});},80); }
       catch(error){$("readerContainer").innerHTML='<div class="empty">تعذّر فتح السورة المحلية. '+escapeHTML(error.message)+'<br><button class="outline-btn" id="retrySurah" style="margin-top:12px">إعادة المحاولة</button></div>'; $("retrySurah").onclick=()=>openSurah(number,targetAyah);showToast("تحقّق من سلامة الملف ثم أعد المحاولة.");}
     }
-    function renderReader(surah){
+    function renderReader(surah){drawGoal();
       const prev=surah.number>1?state.surahs.find(s=>s.number===surah.number-1):null, next=surah.number<114?state.surahs.find(s=>s.number===surah.number+1):null;
       const first=surah.ayahs[0]||{}; const bookmarks=getBookmarks();
       $("readerContainer").innerHTML='<div class="reader-head"><div class="reader-head-top"><div><h1 class="reader-title">'+escapeHTML(surah.name.replace(/^سُورَةُ\s*/,""))+'</h1><p class="reader-sub">'+formatRevelation(surah.revelationType)+' · '+formatNumber(surah.numberOfAyahs)+' آية · الجزء '+formatNumber(first.juz||"—")+' · الصفحة '+formatNumber(first.page||"—")+'</p></div><div class="reader-actions">'+(prev?'<button id="prevSurah">السورة السابقة</button>':"")+(next?'<button id="nextSurah">السورة التالية</button>':"")+'</div></div><div class="jump-row"><label for="jumpAyah">آية</label><input id="jumpAyah" type="number" min="1" max="'+surah.numberOfAyahs+'" value="1"><button class="outline-btn" id="jumpAyahBtn">انتقال</button><button class="outline-btn" id="repeatRangeBtn">تكرار نطاق</button><label for="jumpJuz">انتقال للجزء</label><select id="jumpJuz">'+Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">الجزء '+formatNumber(i+1)+'</option>').join("")+'</select><button class="outline-btn" id="jumpJuzBtn">انتقال</button><label for="jumpPage">صفحة المصدر</label><input id="jumpPage" type="number" min="1" max="604" placeholder="1"><button class="outline-btn" id="jumpPageBtn">انتقال</button></div></div><div class="ayah-list">'+surah.ayahs.map((a,i)=>renderAyah(surah,a,i,bookmarks)).join("")+'</div>';
@@ -279,7 +296,7 @@
     function renderAyah(surah, ayah, index, bookmarks){
       const bookmarked=bookmarks.some(b=>b.key===bookmarkKey(surah.number,ayah.numberInSurah));
       const text=ayah.text.replace(/^\uFEFF/,"");
-      return '<article class="ayah" id="ayah-'+surah.number+'-'+ayah.numberInSurah+'" data-ayah-index="'+index+'"><div><span class="ayah-number" aria-label="الآية '+formatNumber(ayah.numberInSurah)+'">'+formatNumber(ayah.numberInSurah)+'</span><span class="ayah-text">'+escapeHTML(text)+'</span></div><div class="ayah-tools"><button data-action="audio" data-index="'+index+'">▶ استماع</button><button data-action="tafsir" data-index="'+index+'">تفسير</button><button data-action="bookmark" data-index="'+index+'">'+(bookmarked?"★ إزالة الحفظ":"☆ حفظ")+'</button><button data-action="note" data-index="'+index+'">✎ ملاحظة</button><button data-action="copy" data-index="'+index+'">⧉ نسخ</button><button data-action="repeat" data-index="'+index+'">↻ تكرار</button><button data-action="hide" data-index="'+index+'">إخفاء</button></div></article>';
+      return '<article class="ayah" id="ayah-'+surah.number+'-'+ayah.numberInSurah+'" data-ayah-index="'+index+'"><div><span class="ayah-number" aria-label="الآية '+formatNumber(ayah.numberInSurah)+'">'+formatNumber(ayah.numberInSurah)+'</span><span class="ayah-text">'+escapeHTML(text)+'</span></div><div class="ayah-tools"><button data-action="read" aria-pressed="'+dailySet.has(bookmarkKey(surah.number,ayah.numberInSurah))+'" data-index="'+index+'">'+(dailySet.has(bookmarkKey(surah.number,ayah.numberInSurah))?'قرأتُها ✓':'قرأتُها')+'</button><button data-action="audio"  data-index="'+index+'">▶ استماع</button><button data-action="tafsir" data-index="'+index+'">تفسير</button><button data-action="bookmark" data-index="'+index+'">'+(bookmarked?"★ إزالة الحفظ":"☆ حفظ")+'</button><button data-action="note" data-index="'+index+'">✎ ملاحظة</button><button data-action="copy" data-index="'+index+'">⧉ نسخ</button><button data-action="repeat" data-index="'+index+'">↻ تكرار</button><button data-action="hide" data-index="'+index+'">إخفاء</button></div></article>';
     }
     async function jumpByMeta(field,value){
       if(!value||value<1)return;
@@ -300,6 +317,19 @@
     function handleAyahAction(button){
       const index=Number(button.dataset.index),surah=state.currentSurah,ayah=surah.ayahs[index];if(!ayah)return;
       const action=button.dataset.action;
+      if(action==="read"){
+        const id=bookmarkKey(surah.number,ayah.numberInSurah);
+        if(dailySet.has(id))dailySet.delete(id);
+        else{
+          dailySet.add(id);
+          const next=index+1<surah.ayahs.length?[surah.number,index+2]:surah.number===114?[1,1]:[surah.number+1,1];
+          cursor=next;storageSet('noor-wird-next',next);
+          if(dailySet.size===goal)showToast('أتممت وِرد اليوم، تقبّل الله منك');
+        }
+        if(!storageSet('noor-wird',{day:dailyDay,items:[...dailySet]}))showToast('التقدم مؤقت، تعذّر الحفظ على الجهاز');
+        button.setAttribute('aria-pressed',String(dailySet.has(id)));button.textContent=dailySet.has(id)?'قرأتُها ✓':'قرأتُها';
+        drawGoal()
+      }
       if(action==="audio"){state.repeat.enabled=false;playAyah(index);}
       if(action==="tafsir") showTafsir(surah,ayah);
       if(action==="bookmark") toggleBookmark(surah,ayah);
@@ -393,7 +423,30 @@
     function init(){
       applySettings();setupEvents();updateBookmarkCount();loadSurahList();setConnection();
     }
-    init();
+    const localDay=()=>new Date().toDateString(),storedDay=storageGet('noor-wird',{});
+    let dailyDay=localDay(),dailySet=new Set(storedDay?.day===dailyDay&&Array.isArray(storedDay.items)?storedDay.items:[]);
+    let goal=Number(storageGet('noor-wird-goal',10)),cursor=storageGet('noor-wird-next',[1,1]);
+    if(![5,10,20,50,100].includes(goal))goal=10;
+    if(!Array.isArray(cursor)||!OFFLINE_QURAN.surahs[cursor[0]-1]?.ayahs[cursor[1]-1])cursor=[1,1];
+    function drawGoal(){
+      const n=dailySet.size,pct=Math.min(100,Math.floor(n*100/goal));
+      $('wirdBar').max=goal;$('wirdBar').value=Math.min(n,goal);
+      $('wirdPercent').textContent=formatNumber(pct)+'٪';
+      $('wirdLabel').textContent=(n>=goal?'أتممت وردك · ':'')+formatNumber(n)+' من '+formatNumber(goal)+' آية';
+      $('wirdNext').textContent=OFFLINE_QURAN.surahs[cursor[0]-1].name+' · الآية '+formatNumber(cursor[1]);
+      $('readCount').textContent='ورد اليوم · '+formatNumber(n)+' / '+formatNumber(goal);
+    }
+    $('wirdGoal').value=String(goal);
+    $('wirdGoal').onchange=()=>{goal=Number($('wirdGoal').value);storageSet('noor-wird-goal',goal);drawGoal()};
+    $('resumeGoal').onclick=()=>openSurah(...cursor);
+    $('quiet').onclick=()=>{const on=$('view-reader').classList.toggle('quiet');$('quiet').textContent=on?'إظهار الأدوات':'قراءة هادئة';$('quiet').setAttribute('aria-pressed',String(on))};
+    function rollDay(){
+      if(dailyDay===localDay())return;
+      dailyDay=localDay();dailySet.clear();drawGoal();
+      document.querySelectorAll('[data-action=read]').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='قرأتُها'})
+    }
+    document.addEventListener('visibilitychange',rollDay);document.addEventListener('click',rollDay,true);
+    init();drawGoal();
   </script>
 </body>
 </html>

@@ -1,0 +1,54 @@
+name: Install DevAhmad V7 preview only
+'on':
+  push:
+    branches: [v7-preview]
+    paths:
+      - DevAhmad-v7-Mobile.zip
+      - .github/workflows/install-v7-preview.yml
+permissions:
+  contents: write
+jobs:
+  install:
+    if: github.repository == 'astalmn/devahmad-blog' && github.ref == 'refs/heads/v7-preview' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Apply verified source files to the preview branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/v7-preview"
+          test "$GITHUB_REPOSITORY" = "astalmn/devahmad-blog"
+          archive=DevAhmad-v7-Mobile.zip
+          test -f "$archive" || { echo "Upload $archive to the root of v7-preview."; exit 1; }
+          echo "00bd1aafe680a0e6cdeb73e49a0c1ecf392c156a795c59c10f2b1468539b85b2  $archive" | sha256sum --check -
+          base=913f4373a633d843a997651125628fb243c50c6c
+          git merge-base --is-ancestor "$base" HEAD
+          # Only the two installation files may have changed from the known source.
+          git diff --quiet "$base" HEAD -- . ':(exclude)DevAhmad-v7-Mobile.zip' ':(exclude).github/workflows/install-v7-preview.yml' || {
+            echo 'The preview has other changes. Stopping to preserve them.'
+            exit 1
+          }
+          python3 - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path.cwd()
+          with zipfile.ZipFile('DevAhmad-v7-Mobile.zip') as z:
+              for f in z.infolist():
+                  path=pathlib.Path(f.filename)
+                  if (path.is_absolute() or '..' in path.parts or path.parts[0] in {'.git','.github'}
+                      or f.filename.startswith(('src/content/blog/','public/uploads/','public/attachments/'))
+                      or (root/path).resolve()!=root/path):
+                      raise ValueError(f.filename)
+              z.extractall(root)
+          PY
+          git rm -- "$archive"
+          git add -A -- .
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Apply DevAhmad V7 to preview only'
+          git push origin HEAD:refs/heads/v7-preview

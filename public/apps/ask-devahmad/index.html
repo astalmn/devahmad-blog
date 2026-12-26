@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask DevAhmad AI</title><link rel="icon" href="/assets/icons/ask.svg">
+<style>
+@font-face{font-family:Plex;src:url(/assets/fonts/ar.woff2)}@font-face{font-family:Plex;font-weight:700;src:url(/assets/fonts/arb.woff2)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#0a0b15;color:#f5f4ff;font:16px/1.6 Plex,system-ui,sans-serif;color-scheme:dark}header,nav,.flex,.tools,.brand{display:flex;align-items:center;gap:10px}header{padding:16px 4%;border-bottom:1px solid #29293b;justify-content:space-between;background:#0f101cee}.brand{font:bold 18px system-ui;letter-spacing:-.6px}img{width:36px;border-radius:11px}a,button,textarea,select{font:inherit;color:inherit}button,a,select{border:1px solid #333445;background:#191b2a;border-radius:12px;padding:8px 13px;text-decoration:none;cursor:pointer}button:hover,button.active,a:hover{background:#292845;border-color:#8d7fff}button:disabled{opacity:.5}button,a,select,small{font-size:14px}nav,.tools{flex-wrap:wrap}main{margin:auto;width:min(92%,830px);padding:15px 0 30px}.intro{text-align:center;padding:clamp(16px,5vh,76px) 0 18px;background:radial-gradient(ellipse at 50% 42%,#49339540,transparent 68%)}.intro img{width:66px}.intro h1{font-size:clamp(25px,4.2vw,42px);margin:13px auto 4px;line-height:1.35}.intro p,small,#state,#alert{color:#bbbad5}.intro p{margin:6px auto 14px;max-width:550px}nav{justify-content:center;margin:15px 0}.active{color:#dbd3ff}form{border:1px solid #474763;border-radius:22px;padding:12px 15px;background:#131525;box-shadow:0 12px 56px #0003}textarea{border:0;width:100%;resize:vertical;min-height:108px;background:transparent;padding:8px}form .flex{justify-content:space-between;flex-wrap:wrap}#send{background:#7254e8;font-weight:700;padding:9px 25px}#messages{display:grid;gap:15px;margin-block:15px}article{overflow-wrap:anywhere;white-space:pre-wrap;padding:14px 18px;border-radius:18px;line-height:1.9;border:1px solid #2c2e41;background:#121322}.user{background:#251f45;max-width:87%;justify-self:start}article b{display:block;color:#b8a8ff;font-size:14px}pre{background:#070810;padding:12px;border-radius:10px;overflow:auto;direction:ltr;text-align:left}#alert,#state{font-size:14px;margin-block:10px}.tools{margin-top:8px}.tools button{padding:4px 12px}#notice{font-size:14px;line-height:1.8;display:block;margin:10px auto}#notice input{accent-color:#7459ed}small{display:block;text-align:center;margin-top:13px}footer{text-align:center;padding:16px 0}header .flex{gap:6px}#state{text-align:center}#send:disabled{cursor:wait}.presets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.presets button{text-align:start;padding:11px 14px;background:#111222}.presets button:hover{background:#282449}button:focus-visible,textarea:focus-visible{outline:2px solid #96eaff}
+@media(max-width:540px){header{padding:12px;gap:6px}.brand{font-size:14px;gap:6px}.brand img{width:28px}button,select,a{font-size:13px;padding:8px 10px}nav{gap:6px}.intro img{width:50px}.intro p{font-size:14px}.intro{padding:16px 0 3px}header .flex button{padding:6px 9px}.presets button{font-size:13px}.tools button{padding:6px 10px}article{padding:12px}}
+
+body{background:radial-gradient(ellipse at 12% 0,#23234270,transparent 52%),#090b14;min-height:100dvh}
+header{background:#0e1020dd;backdrop-filter:blur(18px)}
+.workbar,#saved>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:9px}
+.workbar{border-top:1px solid #32344c}.workbar button,#saved button{background:#191b30;padding:6px 10px;font-size:13px}
+#count{margin-inline-start:auto;color:#abaecd;font-size:12px}
+.archive{border-radius:15px;padding:11px 16px;border:1px solid #343650;background:#131524}
+.archive summary{cursor:pointer;font-weight:bold;color:#c4bdfb;font-size:14px}
+#saved>div button:first-child{flex:1;text-align:start;overflow-wrap:anywhere}
+#explain{font-size:13px;color:#acaecb;margin:0}
+#messages .model{border-inline-start:3px solid #9184fb}
+form:focus-within{border-color:#aaa2fa}textarea{outline:none}
+#send{background:linear-gradient(120deg,#7052d8,#5236bc)}
+button:focus-visible,summary:focus-visible{outline:2px solid #9ae2ff}
+@media(min-width:720px){.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.presets button{text-align:center;padding:16px}#state{margin:18px 0}}
+@media(max-width:460px){.workbar{gap:4px}.workbar button{font-size:12px}#count{font-size:11px}form{padding:10px}.user{max-width:96%}.intro{padding-top:6px}main{width:94%}}
+</style>
+</head><body><header><div class="brand" dir="ltr"><img src="/assets/icons/ask.svg" alt=""> Ask DevAhmad AI</div><div class="flex"><button id="new">جديد</button><button id="lang">EN</button></div></header>
+<main><div class="intro"><img src="/assets/icons/ask.svg" alt=""><h1></h1><p></p><div class="presets"></div></div>
+<details class="archive"><summary id="recent"></summary><div class="workbar"><button id="remember"></button><button id="forget"></button></div><p id="explain"></p><div id="saved"></div></details><div id="state"  role="status"></div><section id="messages" aria-live="polite"></section>
+<nav></nav><form><textarea maxlength="8000" required dir="auto"></textarea><div class="workbar"><input type="file" accept=".txt,.md,.js,.css,.html,.json,.py,.csv" id="document" hidden><button type="button" id="loadText"></button><button type="button" id="saveText"></button><output id="count" dir="ltr"></output></div><div class="flex"><select id="engine" aria-label="Engine"></select><button id="send"></button><button id="stop" type="button" hidden></button></div></form>
+<label id="notice" hidden><input id="consent" type="checkbox"> <span></span></label>
+<div role="status" id="alert"></div><small></small><footer><a href="/projects/zaka-plus/">DevAhmad ↗</a></footer></main>
+<script>
+/*APP*/
+</script></body></html>

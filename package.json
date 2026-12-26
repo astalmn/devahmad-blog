@@ -5,13 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    
-"build": "astro build"
-,
+    "build": "python3 pages_build.py",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:astro": "astro build"
   },
   "dependencies": {
     "astro": "^5.0.0",
