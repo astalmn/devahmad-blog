@@ -1,0 +1,53 @@
+name: Publish project covers for review 7.7
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/covers-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'astalmn/devahmad-blog' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify previous files and prepare five project covers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object .github/workflows/app-covers.yml)" = "8fe33e3087ed84172eecc74489e06d580724af4d"
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64,hashlib
+          before={'build.py': 'bbff26e5e078e090932193c1c142921a0eb4575b45dbd241702c2dd5bcd8f236', 'labs.py': 'f2ec9ea6c641c75623e330c99a506132c9392e3859e59f807f7c2cc02f843522', 'public/assets/css/main.css': 'c88b7d04a52ba64401c38cfbe770753ea7804ed245711ed46d77994e70abc0de'}
+          after={'build.py': '18dfad1ec59d898d9ed976121a82945b25399a4e215bb2e90648fc04d8657ae0', 'labs.py': 'c2fb8a9e2c4062194970379f4223811c6f67c9ab3db56153d5303d0d51151cf6', 'public/assets/css/main.css': 'c76d18cf31777c7495ee90b8f33739e59fea14e0ecc25fa83526839ce09ac295', 'public/assets/projects/athkari-v77.jpg': '36a0a2fa36af8116f6f66e2220115aa6071a84cb012333e8e36048f11d24cc27', 'public/assets/projects/logic-design-v77.jpg': '17bbfb7867dd61472da304c3352a9d81fe2174a33b4f7ed36055b42f05efad8d', 'public/assets/projects/noor-quran-v77.jpg': '5cd6da71d0d74f5b74c64a9289846da8b4252e2b2b1cd393a47955c1c0d0ea69', 'public/assets/projects/smart-circuit-v77.jpg': 'f6a24c045c86de921725278246254d4cd84bb60730e9dff490fcffb6dac491db', 'public/assets/projects/zaka-plus-v77.jpg': 'a11cd5333942c0843cb69257d772310c54b1ae340c54dd30427f49687dc349b6'}
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          payload={}
+          for item in Path('.github/workflows/app-covers.yml').read_text().split('\n# ASSET ')[1:]:
+              name,block=item.split('\n',1)
+              data=[line[2:] for line in block.split('\n') if line.startswith('#|')]
+              payload[name]=('\n'.join(data).encode() if name in before else base64.b64decode(''.join(data),validate=True))
+          if payload.keys()!=after.keys():raise SystemExit('Incomplete update')
+          for name,blob in payload.items():
+              p=Path(name)
+              if p.resolve()!=Path.cwd()/name or p.is_symlink():raise SystemExit('Unexpected path '+name)
+              if sha(blob)!=after[name]:raise SystemExit('Invalid file '+name)
+              if (sha(p.read_bytes()) if p.exists() else None)!=before.get(name):raise SystemExit('Base version changed. Review '+name)
+          Path('public/assets/projects').mkdir(parents=True,exist_ok=True)
+          for name,blob in payload.items():
+              Path(name).write_bytes(blob)
+              print('Verified',name,len(blob))
+          PY
+          python3 -m py_compile build.py labs.py
+          git diff --stat
+      - name: Push a separate branch for review
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- build.py labs.py public/assets/css/main.css public/assets/projects/athkari-v77.jpg public/assets/projects/logic-design-v77.jpg public/assets/projects/noor-quran-v77.jpg public/assets/projects/smart-circuit-v77.jpg public/assets/projects/zaka-plus-v77.jpg
+          git commit -m 'Refresh five DevAhmad project covers and social sharing previews'
+          git push origin HEAD:refs/heads/app-covers-v77
