@@ -83,17 +83,15 @@ main{min-height:72vh;padding-bottom:78px}
 .pr,.pr .pad,.post{display:flex;flex-direction:column}
 .pr{overflow:hidden}.pr .pad{flex:1}.pr .row{margin-top:auto}
 .card p{margin:9px 0;font-size:15px;line-height:1.8}
-.visual{position:relative;isolation:isolate;overflow:hidden;display:block;aspect-ratio:1.62;background:radial-gradient(ellipse at 70% 80%,#467d88,#163d4c 58%,#0a2638)}
-.visual.zaka-plus{background:radial-gradient(ellipse at 30% 70%,#8f77ff,#5039ab 55%,#27195c)}
-.visual.athkari{background:radial-gradient(ellipse at 25% 75%,#55bea9,#196658 58%,#0f373a)}
-.visual:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff42 1px,transparent 1px);background-size:16px 16px;opacity:.6}
-.visual img{width:49%;border:5px solid #191d26;border-radius:24px;position:absolute;left:13%;top:13%;transform:rotate(-9deg);box-shadow:0 12px 40px #01001566;transition:transform .4s}
-.visual.noor-quran img{transform:rotate(8deg);left:17%}
-.visual.zaka-plus img{border:1px solid #b8afff80;width:89%;left:-1%;top:24%;transform:rotate(-6deg);border-radius:12px}
-.visual:hover img{transform:scale(1.07)}
-.visual span{position:absolute;top:15px;right:14px;display:flex;gap:6px;align-items:center;border:1px solid #ffffff24;background:#080f21db;color:#fff;padding:4px 10px;font-size:12px;border-radius:30px}
-.visual span:before{content:"";width:6px;height:6px;border-radius:50%;background:#5eedc3}
-.zaka-plus span:before{background:#ffd280}
+.appCover{display:block;flex:none;overflow:hidden;background:var(--tile)}
+.appCover img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:contain}
+.appCover:focus-visible{outline-offset:-4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .appCover img{transition:transform .3s ease}
+ .appCover:hover img{transform:scale(1.025)}
+}
+.appName{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.appName small{color:var(--aqua);font-size:12px}
 .tags{margin:16px 0 22px;gap:7px}
 .tags span{color:var(--muted);background:var(--tile);border:1px solid var(--line);font-size:13px;padding:4px 10px;border-radius:7px}
 .bio{gap:38px}.bio img{border-radius:50%;object-fit:cover}
@@ -239,10 +237,6 @@ footer details.extra{background:transparent;border:none;border-radius:0;padding:
 .extra a,.extra button,.mobileExtras button{display:flex;align-items:center;gap:8px;text-align:start;padding:8px;color:var(--text);min-height:40px}
 .extra a:hover,.extra button:hover{background:var(--tile);border-radius:8px}
 #up{border-radius:12px;flex:none;box-shadow:none}
-.visual.zaka-plus{display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 40% 85%,#3e387c,#181930 73%)}
-.visual.zaka-plus img{position:relative;top:auto;left:auto;border:none;border-radius:24%;transform:none;width:clamp(72px,8vw,110px);box-shadow:0 14px 34px #07052877}
-.visual.zaka-plus:after{content:"Ask DevAhmad AI";position:relative;direction:ltr;color:#fff;font:700 clamp(17px,1.7vw,24px) Inter,system-ui,sans-serif;letter-spacing:-.04em}
-.visual.zaka-plus:hover img{transform:translateY(-4px)}
 .detail>*{min-width:0}.gallery{align-items:center;max-width:396px;margin:0 auto 18px;gap:16px}
 .gallery .thumb{flex:0 0 76px}.gallery .thumb img{height:auto;aspect-ratio:1;border:none;object-fit:contain;border-radius:22%;display:block}
 .gallery small{display:block;color:var(--muted);margin-top:4px}
@@ -288,7 +282,6 @@ footer details.extra{background:transparent;border:none;border-radius:0;padding:
 }
 @media(max-width:620px){
  .hero p{max-width:390px}.hero{padding:36px 0 32px}
- .visual.zaka-plus img{width:78px}
  footer .row{display:grid;grid-template-columns:1fr auto}footer .actions{grid-column:1/-1;grid-row:2;justify-content:space-between}footer #up{grid-column:2;grid-row:1;justify-self:end}footer small{grid-row:3;grid-column:1/-1}
  #comments .children{padding-inline-start:9px}#comments .reactions{gap:6px}
  #work.studio{padding:12px}#work #lines{padding-inline:6px}
@@ -301,13 +294,6 @@ dialog.image img{width:min(60vw,260px);height:auto;aspect-ratio:1;display:block}
 .androidGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .logic-design{--trace:#ffb978;--pcb:#16342f;--edge:#101d1c}
 .smart-circuit{--trace:#46e9ff;--pcb:#0a4355;--edge:#0b182b}
-.labart{aspect-ratio:1.85;display:grid;position:relative;place-items:center;background:radial-gradient(ellipse at 52% 85%,var(--pcb),var(--edge) 85%);overflow:hidden;isolation:isolate}
-.androidGrid .labart{aspect-ratio:2.25}
-.labart:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff18 .85px,transparent 1px);background-size:15px 15px;z-index:-2}
-.labart .traces{width:100%;height:100%;position:absolute;inset:0;z-index:-1;color:var(--trace);opacity:.45}
-.labart img{width:27%;max-width:143px;aspect-ratio:1;border-radius:23%;box-shadow:0 15px 45px #0006,0 0 0 1px #ffffff1f;transition:transform .25s}
-.labart:hover img{transform:scale(1.05)}
-.labart span{position:absolute;top:10px;inset-inline-start:13px;font:600 11px/1.6 Inter,system-ui;color:var(--trace);border:1px solid #ffffff24;border-radius:16px;padding:3px 10px;background:#040a1499}
 .labDetails .prose{max-width:780px;margin-bottom:48px}
 .labintro{display:flex;align-items:center;gap:24px;background:linear-gradient(110deg,var(--panel) 38%,var(--tile));max-width:820px}
 .labIcon{flex:none;width:104px;cursor:zoom-in;border-radius:24%}
@@ -341,7 +327,7 @@ dialog.image img{width:min(60vw,260px);height:auto;aspect-ratio:1;display:block}
 .shotSteps{justify-content:space-evenly}
 .shotSteps button{padding:7px 20px;min-height:42px}
 @media(max-width:780px){
- .androidGrid{grid-template-columns:1fr}.androidGrid .labart{aspect-ratio:1.95}
+ .androidGrid{grid-template-columns:1fr}
  .shot{flex-basis:clamp(155px,56vw,235px)}.shots{gap:12px}
  .labintro{gap:15px;padding:17px}.labIcon{width:80px}
  #modal.labWindow{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding:4px 0 0}
@@ -352,7 +338,6 @@ dialog.image img{width:min(60vw,260px);height:auto;aspect-ratio:1;display:block}
  .labInfo{display:contents}.labInfo b{margin:0;font-size:13px}.labInfo .actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
  .labInfo .actions .btn{padding:8px 4px;font-size:13px;gap:5px}
  .labInfo .actions .ico{height:17px;width:17px}
- .labart span{font-size:10px}
 }
 @media(max-width:360px){.labInfo .actions .ico{display:none}}
 
