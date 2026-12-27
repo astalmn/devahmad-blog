@@ -35,16 +35,10 @@ def prepare(d,out):
   (out/'data'/f'{key}.json').write_text(json.dumps({'html':body},ensure_ascii=False).replace('<',r'\u003c'))
 def download(d,T,icon,kind='link'):
  return f'<a class="{kind}" href="{d["apk"]}" download="{d["id"]}.apk">{icon("download")} {T("تنزيل APK","Download APK")}</a>'
-def pattern():
- return '''<svg aria-hidden="true" class="traces" preserveAspectRatio="none" viewBox="0 0 450 220" fill="none" stroke="currentColor" stroke-width="1.6">
- <g id="pins"><path d="M-5 60H66L91 85H180M-5 110H120M103 133H180M-5 182H58L85 155H180M58 182H98L119 203H152"/>
- <circle cx="120" cy="110" r="4"/><circle cx="98" cy="133" r="4"/><circle cx="157" cy="203" r="4"/></g>
- <g transform="rotate(180 225 110)"><path d="M-5 60H66L91 85H180M-5 110H120M103 133H180M-5 182H58L85 155H180M58 182H98L119 203H152"/>
- <circle cx="120" cy="110" r="4"/><circle cx="98" cy="133" r="4"/><circle cx="157" cy="203" r="4"/></g></svg>'''.replace(' id="pins"','')
-def card(d,link,T,I,tags):
+def card(d,link,T,I,tags,cover):
  return f'''<article class="card pr android {d["id"]}" data-key="{d['id']}" data-group="apps android education">
- <a class="labart" href="{link}" aria-label="{d['title']}">{pattern()}<img loading="lazy" src="{d['icon']}" alt=""><span dir="ltr">Android · v{d['version']}</span></a>
- <div class="pad"><h3><a dir="ltr" href="{link}">{d["title"]}</a></h3><p>{d["brief"]}</p>{tags(d["stack"])}
+ <a class="appCover" href="{link}" aria-label="{d['title']}"><img loading="lazy" src="{cover}" alt="{d['title']}" width="1200" height="630"></a>
+ <div class="pad"><div class="appName"><h3><a dir="ltr" href="{link}">{d["title"]}</a></h3><small dir="ltr">Android · v{d['version']}</small></div><p>{d["brief"]}</p>{tags(d["stack"])}
  <div class="row"><a class="link" href="{link}">{T("اكتشف التطبيق","Explore app")}{I("arrow")}</a>{download(d,T,I)}</div></div></article>'''
 def details(d,article,T,I,L):
  key=d['id']

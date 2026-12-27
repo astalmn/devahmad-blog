@@ -143,15 +143,18 @@ def install_app(k,kind='link'):
  href='/downloads/'+slug+'.apk'
  if not (out/href[1:]).is_file():raise ValueError('Missing '+href)
  return f'<a class="{kind}" href="{href}" download="{slug}.apk">{I("download")} {T("تحميل APK","Download APK")}</a>'
+def project_cover(key):
+ for name in (f'{key}-v77.jpg',f'{key}.jpg'):
+  if (out/'assets/projects'/name).is_file():return '/assets/projects/'+name
+ return '/assets/cover.png'
 def project(item):
  d=item[0];id=d['id'];demo=d['demo'];link=root+d['url'][1:]
- if d.get('apk'):return labs.card(dict(d,brief=description(d)),link,T,I,tags)
- photo='/assets/icons/ask.svg' if id=='zaka-plus' else f'/assets/projects/{id}.jpg'
- if not (out/photo[1:]).exists():photo='/assets/cover.png'
+ if d.get('apk'):return labs.card(dict(d,brief=description(d)),link,T,I,tags,project_cover(id))
+ photo=project_cover(id)
  status=T('أدوات ومحادثة','Tools & chat') if id=='zaka-plus' else T('جاهز للتجربة','Live demo')
  group=('android ' if id in mobile_apks else '')+'web '+('ai' if id=='zaka-plus' else 'apps')+' '+('education' if d.get('education') else '')
- return f'''<article class="card pr" data-group="{group}" data-key="{id}"><a href="{link}" class="visual {id}" aria-label="{e(title(d))}"><img loading="lazy" src="{photo}" alt="{e(title(d))}"><span>{status}</span></a>
- <div class="pad"><h3>{a(link,e(title(d).split(' — ')[0]))}</h3><p>{e(description(d))}</p>{tags(d['stack'][:3])}<div class="row">{a(link,T('تفاصيل المشروع','Details')+I('arrow'),'link')}{a(demo,T('جرّب الآن','Launch')+I('ext'),'link') if demo else ''}{install_app(id)}</div></div></article>'''
+ return f'''<article class="card pr" data-group="{group}" data-key="{id}"><a href="{link}" class="appCover" aria-label="{e(title(d))}"><img loading="lazy" src="{photo}" width="1200" height="630" alt="{e(title(d))}"></a>
+ <div class="pad"><div class="appName"><h3>{a(link,e(title(d).split(' — ')[0]))}</h3><small>{status}</small></div><p>{e(description(d))}</p>{tags(d['stack'][:3])}<div class="row">{a(link,T('تفاصيل المشروع','Details')+I('arrow'),'link')}{a(demo,T('جرّب الآن','Launch')+I('ext'),'link') if demo else ''}{install_app(id)}</div></div></article>'''
 def blog(item):
  d=item[0]
  return f'''<article data-group="{e(cat(d))}" data-key="{d['id']}" data-tags="{e(' '.join(d.get('tags',[])))}" class="card pad post"><small>{e(cat(d))}</small><h3>{a(root+d['url'][1:],e(title(d)))}</h3><p>{e(description(d))}</p><div class="row"><time dir="ltr">{d["date"]}</time>{I('arrow')}</div></article>'''
@@ -184,11 +187,9 @@ for L,lang in enumerate(['ar','en']):
  block(T('أدوات مجانية','Free tools'),grid(map(toolcard,tools[:3])),more('tools',T('كل الأدوات','All tools')))+block(T('أحدث المقالات','Latest articles'),grid(map(blog,articles[:3])),more('blog',T('كل المقالات','All articles')))+block(T('آخر تحديثات المشاريع','Project updates'),updateList)+cta,head=False)
  page('projects',name('projects'),filters([('android',T('أندرويد','Android')),('web',T('الويب','Web')),('ai',T('ذكاء اصطناعي','AI')),('apps',T('أدوات وتطبيقات','Apps & tools'))]+([('education',T('تعليمية','Learning'))] if any(d.get('education') for d,_ in projects) else []))+grid(map(project,projects)),T('استكشف تفاصيل كل تطبيق أو جرّبه من المتصفح.','Explore the work or try it in your browser.'))
  for d,body in projects:
-  k=d['id'];photo=f'/assets/projects/{k}.jpg';og=f'/assets/projects/{k}-og.png'
-  if not (out/photo[1:]).exists():photo='/assets/cover.png'
-  if not (out/og[1:]).exists():og=photo
+  k=d['id'];og=project_cover(k)
   if d.get('apk'):
-   page('projects/'+k,title(d),labs.details(d,body,T,I,L)+f'<section class="biz" data-lab="{k}"></section>',description(d),img=d['icon'])
+   page('projects/'+k,title(d),labs.details(d,body,T,I,L)+f'<section class="biz" data-lab="{k}"></section>',description(d),img=og)
    continue
   launch=btn(d['demo'],T('تشغيل المشروع','Launch app')+I('ext')) if d['demo'] else ''
   launch+=install_app(k,'btn outline')
