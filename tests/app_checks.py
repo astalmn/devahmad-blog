@@ -46,12 +46,27 @@ with sync_playwright() as pw:
   do('settings');do('mode:warm');do('close')
  load('Athkari')
  p.evaluate("""()=>{for(const [k,v] of Object.entries({'fav':[1,7],progress:{[day()+':1']:47},'option-customTasbih':'عداد','tasbih':{'عداد':9},font:27,dark:true}))localStorage.setItem('athkari_'+k,JSON.stringify(v))}""")
- p.reload();assert p.evaluate("count(byID(1))===47&&count(byID(10))===0&&list.length===25&&pref.fontSize===27")
+ p.reload();assert p.evaluate("count(byID(1))===47&&count(byID(10))===0&&items.length===346&&forCat(500).length===44&&Object.keys(books).length===132&&new Set(items.filter(x=>x.audio).map(x=>x.audio)).size===267&&pref.fontSize===27")
  do('theme');assert not p.evaluate("document.body.classList.contains('dark')");do('go:tasbih');do('add');assert p.inner_text('#tasbihCount')=='10';do('minus');do('customize');p.fill('#custom','اختبار');p.select_option('#target','مخصص');p.fill('#specific','2');do('saveTas');do('add');do('add');assert p.is_disabled('#tap')
  do('go:stats');assert p.locator('#week>div').count()==7;do('go:favorites');assert p.locator('#list article').count()==2
  do('one:1');do('tapOne');assert p.evaluate("count(byID(1))===48")
- do('undo');do('leave');do('go:home');do('plan');p.evaluate("document.querySelectorAll('.plan').forEach(x=>x.checked=x.value==='12')");do('applyPlan');do('continue');do('tapOne');do('following');p.reload();assert p.evaluate("done(byID(12))&&plan.length===1&&count(byID(1))===47")
- do('go:library');p.fill('#search','المسجد');assert p.locator('#list article').count()==2
+ do('undo');do('leave');do('go:home');do('plan');p.evaluate("document.querySelectorAll('.plan').forEach(x=>x.checked=x.value==='12')");do('applyPlan');do('continue');do('tapOne');do('following');p.reload();assert p.evaluate("count(byID(12))===1&&byID(12).goal===3&&plan.length===1&&count(byID(1))===47")
+ do('go:library');p.fill('#search','المسجد');assert p.locator('#list article').count()>=3
+ p.fill('#search','رَبِّ أَسْأَلُكَ خَيْرَ');assert p.locator('#list article').count()>=2
+ p.fill('#search','');do('group:0');do('cat:1');assert p.locator('article').count()==47
+ assert p.evaluate("forCat(1)[1].id===13&&forCat(1)[25].cat==='المساء'&&byID(109).goal===7&&forCat(2).some(x=>x.goal===34)")
+ do('one:101');do('tapOne');do('following');do('leave');do('go:home');do('resume');assert p.evaluate('session[pos].id===13')
+ do('leave');do('go:favorites');do('addMine');p.fill('#myName','اختبار');p.fill('#myText','<b>مثال</b>');do('saveMine:0')
+ assert '<b>مثال</b>' in p.inner_text('main')
+ p.reload();do('go:favorites');do('saved:p');assert p.locator('article').count()==1
+ do('go:stats')
+ with p.expect_download() as dl:do('export')
+ backup=Path(dl.value.path()).read_bytes()
+ do('import');p.set_input_files('#backup',{'name':'test.json','mimeType':'application/json','buffer':backup});p.wait_for_selector('#continueDay')
+ assert p.evaluate('mine.length===1&&count(byID(1))===47&&plan[0]===12')
+ do('cat:الصباح');do('series');do('autonext');do('tapOne');do('tapOne');do('tapOne');p.wait_for_function('session[pos].id===14');do('leave')
+ p.route('https://raw.githubusercontent.com/**',audio);do('one:101');do('hear:101');p.wait_for_function('playing===null');assert media[-1].endswith('/75.mp3')
+ do('leave');do('go:library')
  do('settings');do('remind')
  with p.expect_download() as dl:do('calendar')
  assert 'RRULE:FREQ=DAILY' in Path(dl.value.path()).read_text()
