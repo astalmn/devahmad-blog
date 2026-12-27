@@ -44,6 +44,21 @@ with sync_playwright() as pw:
   for k in ['home','reader','saved','index','search']:
    do('go:'+k);check()
   do('settings');do('mode:warm');do('close')
+ do('go:home');do('finish');do('days:30');do('beginFinish')
+ assert p.evaluate("pages.slice(1).every(a=>a.length)&&pages.flat().length===6236&&portion().target===21")
+ do('pageDone');assert p.evaluate("sheetPage===2&&finish.complete===1")
+ do('at:2:1');do('tafsir:1');do('close');do('pagePick');p.fill('#pageNum','604');do('turnTo')
+ assert p.locator('#paper h2').count()==3
+ do('go:search');p.fill('#quranSearch','٢:٢٥٥');do('find')
+ assert p.locator('#results button').count()==1;do('open:2:255')
+ do('settings')
+ with p.expect_download() as dl:do('export')
+ data=Path(dl.value.path()).read_bytes()
+ do('importNoor')
+ with p.expect_navigation():p.set_input_files('#restoreFile',{'name':'copy.json','mimeType':'application/json','buffer':data})
+ assert p.evaluate('finish.complete===1&&s===2&&a===255&&marks.length>0')
+ for width in [320,390,1024]:
+  size(width);do('go:home');do('folio:604');check()
  load('Athkari')
  p.evaluate("""()=>{for(const [k,v] of Object.entries({'fav':[1,7],progress:{[day()+':1']:47},'option-customTasbih':'عداد','tasbih':{'عداد':9},font:27,dark:true}))localStorage.setItem('athkari_'+k,JSON.stringify(v))}""")
  p.reload();assert p.evaluate("count(byID(1))===47&&count(byID(10))===0&&items.length===346&&forCat(500).length===44&&Object.keys(books).length===132&&new Set(items.filter(x=>x.audio).map(x=>x.audio)).size===267&&pref.fontSize===27")

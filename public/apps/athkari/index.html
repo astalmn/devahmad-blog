@@ -683,4 +683,14 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-</body></html>
+<script>
+if(window===window.top&&/^https?:$/.test(location.protocol)&&typeof DeviceExport==='undefined'){
+ const link=document.createElement('a');
+ link.href='/downloads/athkari.apk';
+ link.download='athkari.apk';
+ link.setAttribute('aria-label','تحميل تطبيق أندرويد APK');
+ link.textContent='↓ APK';link.dir='ltr';
+ link.style.cssText='color:var(--acc);font:700 13px Arial;background:var(--soft);min-height:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;min-width:51px;text-decoration:none;padding-inline:6px;flex:none';
+ document.querySelector('#tools').before(link)
+}
+</script></body></html>

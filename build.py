@@ -136,15 +136,22 @@ categories=dict(zip('الذكاء الاصطناعي|مسارات البرمجة
 def title(d):return T(d['title'],translations.get(d['id'],(d['title'],''))[0])
 def description(d):return T(d['description'],translations.get(d['id'],('',d['description']))[1])
 def cat(d):return T(d['category'],categories.get(d['category'],d['category']))
+mobile_apks={'noor-quran':'noor-quran','athkari':'athkari','zaka-plus':'ask-devahmad'}
+def install_app(k,kind='link'):
+ slug=mobile_apks.get(k)
+ if not slug:return ''
+ href='/downloads/'+slug+'.apk'
+ if not (out/href[1:]).is_file():raise ValueError('Missing '+href)
+ return f'<a class="{kind}" href="{href}" download="{slug}.apk">{I("download")} {T("تحميل APK","Download APK")}</a>'
 def project(item):
  d=item[0];id=d['id'];demo=d['demo'];link=root+d['url'][1:]
  if d.get('apk'):return labs.card(dict(d,brief=description(d)),link,T,I,tags)
  photo='/assets/icons/ask.svg' if id=='zaka-plus' else f'/assets/projects/{id}.jpg'
  if not (out/photo[1:]).exists():photo='/assets/cover.png'
  status=T('أدوات ومحادثة','Tools & chat') if id=='zaka-plus' else T('جاهز للتجربة','Live demo')
- group='web '+('ai' if id=='zaka-plus' else 'apps')+' '+('education' if d.get('education') else '')
+ group=('android ' if id in mobile_apks else '')+'web '+('ai' if id=='zaka-plus' else 'apps')+' '+('education' if d.get('education') else '')
  return f'''<article class="card pr" data-group="{group}" data-key="{id}"><a href="{link}" class="visual {id}" aria-label="{e(title(d))}"><img loading="lazy" src="{photo}" alt="{e(title(d))}"><span>{status}</span></a>
- <div class="pad"><h3>{a(link,e(title(d).split(' — ')[0]))}</h3><p>{e(description(d))}</p>{tags(d['stack'][:3])}<div class="row">{a(link,T('تفاصيل المشروع','Details')+I('arrow'),'link')}{a(demo,T('جرّب الآن','Launch')+I('ext'),'link') if demo else ''}</div></div></article>'''
+ <div class="pad"><h3>{a(link,e(title(d).split(' — ')[0]))}</h3><p>{e(description(d))}</p>{tags(d['stack'][:3])}<div class="row">{a(link,T('تفاصيل المشروع','Details')+I('arrow'),'link')}{a(demo,T('جرّب الآن','Launch')+I('ext'),'link') if demo else ''}{install_app(id)}</div></div></article>'''
 def blog(item):
  d=item[0]
  return f'''<article data-group="{e(cat(d))}" data-key="{d['id']}" data-tags="{e(' '.join(d.get('tags',[])))}" class="card pad post"><small>{e(cat(d))}</small><h3>{a(root+d['url'][1:],e(title(d)))}</h3><p>{e(description(d))}</p><div class="row"><time dir="ltr">{d["date"]}</time>{I('arrow')}</div></article>'''
@@ -184,6 +191,7 @@ for L,lang in enumerate(['ar','en']):
    page('projects/'+k,title(d),labs.details(d,body,T,I,L)+f'<section class="biz" data-lab="{k}"></section>',description(d),img=d['icon'])
    continue
   launch=btn(d['demo'],T('تشغيل المشروع','Launch app')+I('ext')) if d['demo'] else ''
+  launch+=install_app(k,'btn outline')
   if d.get('repository'):launch+=btn(d['repository'],'GitHub','outline')
   appIcon='/assets/icons/ask.svg' if k=='zaka-plus' else f'/assets/icons/{k}.svg'
   if not (out/appIcon[1:]).is_file():appIcon='/assets/icons/logo.svg'
@@ -285,6 +293,7 @@ for d,_ in articles:
 put('rss.xml',f'<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>DevAhmad</title><link>{domain}/</link><description>البرمجة والذكاء الاصطناعي</description>{items}</channel></rss>')
 ai=out/'apps/ask-devahmad/index.html'
 ai.write_text(ai.read_text().replace('/*APP*/',Path('ask.js').read_text()).replace('<body>','<body>' if full else '<body data-demo>'))
+ai.write_text(ai.read_text().replace('<footer>', '<footer><a href="/downloads/ask-devahmad.apk" download="ask-devahmad.apk" aria-label="تحميل تطبيق أندرويد" style="padding:8px 12px;display:inline-block" dir="ltr">↓ APK</a> '))
 if full and '--direct' in sys.argv:
  from worker import package
  package(out)

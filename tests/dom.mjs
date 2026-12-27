@@ -67,7 +67,7 @@ if(path==='/contact/'){
  await f.onsubmit({preventDefault(){}});assert(q('#panel a').href.startsWith('https://wa.me/'));assert(q('#panel .result').textContent.includes('demo'));
 }
 if(path==='/blog/'){q('#filter').value='TypeScript';q('#filter').oninput();assert(q('.post:not([hidden])'))}
-if(path==='/projects/'){q('[data-filter=android]').click();assert.equal(document.querySelectorAll('.pr:not([hidden])').length,2);q('[data-filter=ai]').click();assert.equal(document.querySelectorAll('.pr:not([hidden])').length,1)}
+if(path==='/projects/'){q('[data-filter=android]').click();assert.equal(document.querySelectorAll('.pr:not([hidden])').length,5);q('[data-filter=ai]').click();assert.equal(document.querySelectorAll('.pr:not([hidden])').length,1)}
 if(path==='/projects/athkari/'){q('.thumb').click();assert(q('dialog img'))}
 if(path==='/blog/ai-coding-agents-2026/'){q('#save').click();assert.equal(q('#save').getAttribute('aria-pressed'),'true');assert(q('#toc a'));q('#bigger').click();assert.equal(store.get('da:font'),'19')}
 }catch(e){console.log(path,e.stack.slice(0,330));errors.push(path)}}
