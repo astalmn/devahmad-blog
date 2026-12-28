@@ -36,13 +36,14 @@ def prepare(d,out):
 def download(d,T,icon,kind='link'):
  return f'<a class="{kind}" href="{d["apk"]}" download="{d["id"]}.apk">{icon("download")} {T("تنزيل APK","Download APK")}</a>'
 def card(d,link,T,I,tags,cover):
+ d=dict(d,title=esc(d['title']),brief=esc(d['brief']))
  return f'''<article class="card pr android {d["id"]}" data-key="{d['id']}" data-group="apps android education">
- <a class="appCover" href="{link}" aria-label="{d['title']}"><img loading="lazy" src="{cover}" alt="{d['title']}" width="1200" height="630"></a>
+ <a class="appCover" href="{link}" aria-label="{d['title']}"><img loading="lazy" src="{esc(cover)}" alt="{d['title']}" style="display:block;width:100%;height:auto;object-fit:contain" width="1200"></a>
  <div class="pad"><div class="appName"><h3><a dir="ltr" href="{link}">{d["title"]}</a></h3><small dir="ltr">Android · v{d['version']}</small></div><p>{d["brief"]}</p>{tags(d["stack"])}
  <div class="row"><a class="link" href="{link}">{T("اكتشف التطبيق","Explore app")}{I("arrow")}</a>{download(d,T,I)}</div></div></article>'''
 def details(d,article,T,I,L):
  key=d['id']
- name=d['title']
+ name=esc(d['title'])
  shots=[]
  for i,(code,ar,en) in enumerate(d['screens']):
   src=f'/assets/screens/{key}/{code}.webp'

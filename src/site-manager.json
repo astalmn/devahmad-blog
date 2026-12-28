@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "profile": {
+    "email": "astalahmadmn@gmail.com",
+    "github": "https://github.com/astalmn",
+    "whatsapp": "https://wa.me/972567202165",
+    "cv": "",
+    "brand": "DevAhmad",
+    "intro": "أنا أحمد، مطوّر ويب ومهندس أنظمة ذكية. أبني تطبيقات عربية وأشارك هنا ما أتعلّمه من تطويرها، من أول سطر برمجي حتى النشر.",
+    "introEn": "I’m Ahmad, a web developer and intelligent systems engineer. I build Arabic apps and write about what I learn along the way, from the first line of code to deployment.",
+    "skills": "TypeScript, JavaScript, React, HTML5, CSS3, Astro, Cloudflare, Supabase, Workers AI",
+    "hero": "",
+    "heroEn": "",
+    "photo": "/assets/ahmad.webp",
+    "logo": "/assets/icons/logo.svg",
+    "accent": ""
+  },
+  "menus": [
+    {
+      "place": "header",
+      "ar": "الرئيسية",
+      "en": "Main",
+      "items": [
+        {
+          "ar": "الرئيسية",
+          "en": "Home",
+          "url": "/"
+        },
+        {
+          "ar": "المشاريع",
+          "en": "Projects",
+          "url": "/projects/"
+        },
+        {
+          "ar": "هوت سبوت",
+          "en": "Hotspot",
+          "url": "/hotspot/"
+        },
+        {
+          "ar": "عنّي",
+          "en": "About",
+          "url": "/about/"
+        },
+        {
+          "ar": "الخدمات",
+          "en": "Services",
+          "url": "/services/"
+        },
+        {
+          "ar": "الأدوات",
+          "en": "Tools",
+          "url": "/tools/"
+        },
+        {
+          "ar": "المدونة",
+          "en": "Blog",
+          "url": "/blog/"
+        },
+        {
+          "ar": "المصادر",
+          "en": "Resources",
+          "url": "/resources/"
+        }
+      ]
+    }
+  ],
+  "pages": [],
+  "labels": {},
+  "projects": [
+    {
+      "id": "zaka-plus",
+      "ar": "Ask DevAhmad AI — مساعد للكتابة والبرمجة",
+      "en": "Ask DevAhmad AI",
+      "desc": "اكتب مسودّة، راجع الكود أو لخّص نصًّا في محادثة واحدة. يدعم العربية والإنجليزية ويتصل بـ Gemini عند تفعيله.",
+      "descEn": "A bilingual workspace for writing, translating and coding with Gemini, plus offline text tools.",
+      "cover": ""
+    },
+    {
+      "id": "athkari",
+      "ar": "أذكاري — تطبيق الأذكار والمسبحة",
+      "en": "Athkari",
+      "desc": "تطبيق ويب عربي تفاعلي للأذكار اليومية والمسبحة الإلكترونية والمفضلة وتتبع التقدم، مصمم أساسًا للاستخدام المريح على الهاتف.",
+      "descEn": "Daily remembrance, a digital counter and personal progress in one place.",
+      "cover": ""
+    },
+    {
+      "id": "noor-quran",
+      "ar": "نور القرآن — قراءة وبحث",
+      "en": "Noor Quran",
+      "desc": "تطبيق ويب عربي للقرآن الكريم يركز على القراءة المريحة، تصفح السور، البحث، حفظ الآيات، وضبط إعدادات القراءة ضمن واجهة مناسبة للهاتف.",
+      "descEn": "Read and search the Quran, save verses and adjust the reading experience.",
+      "cover": ""
+    },
+    {
+      "id": "logic-design",
+      "ar": "Logic Design Lab",
+      "en": "Logic Design Lab",
+      "desc": "جرّب البوابات المنطقية، وابنِ جدول الحقيقة، ثم بسّط الدالة باستخدام خريطة كارنوف.",
+      "descEn": "Experiment with logic gates, build truth tables and simplify Boolean functions with Karnaugh maps.",
+      "cover": ""
+    },
+    {
+      "id": "smart-circuit",
+      "ar": "Smart Circuit Lab",
+      "en": "Smart Circuit Lab",
+      "desc": "ارسم دائرة كهربائية، وغيّر قيم عناصرها، وتابع الجهد والتيار والقدرة مع خطوات الحل.",
+      "descEn": "Design a circuit, adjust the components and explore voltage, current and power step by step.",
+      "cover": ""
+    }
+  ],
+  "home": [
+    {
+      "id": "hero",
+      "visible": true
+    },
+    {
+      "id": "hotspot",
+      "visible": true
+    },
+    {
+      "id": "shortcuts",
+      "visible": true
+    },
+    {
+      "id": "android",
+      "visible": true
+    },
+    {
+      "id": "featured",
+      "visible": true
+    },
+    {
+      "id": "about",
+      "visible": true
+    },
+    {
+      "id": "services",
+      "visible": true
+    },
+    {
+      "id": "tools",
+      "visible": true
+    },
+    {
+      "id": "blog",
+      "visible": true
+    },
+    {
+      "id": "news",
+      "visible": true
+    },
+    {
+      "id": "cta",
+      "visible": true
+    }
+  ]
+}

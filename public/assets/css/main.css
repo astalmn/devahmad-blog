@@ -350,3 +350,27 @@ dialog.image img{width:min(60vw,260px);height:auto;aspect-ratio:1;display:block}
 #comments .replying>.reply-target{margin:0;flex:1;padding:0;border:0}
 #comments .reply-target:hover strong{text-decoration:underline}
 #comments .reply-action{font-weight:bold}
+/* Custom navigation and owner-authored pages */
+.cmsBlocks{max-width:780px;margin:30px auto;overflow-wrap:anywhere}
+.cmsBlocks :is(p,blockquote,h2,figcaption){white-space:pre-line}
+.cmsBlocks figure{margin:22px 0}.cmsBlocks figure img{margin:auto;max-height:75vh;object-fit:contain;border-radius:18px}
+.cmsBlocks figcaption{text-align:center;font-size:14px;color:var(--muted)}
+.cmsBlocks .btn{margin:8px}.cmsBlocks hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.cmMenu{position:relative;max-width:100%;font-size:15px}
+.cmMenu summary{cursor:pointer;overflow-wrap:anywhere;padding:10px 0}
+.cmMenu[open]>div{display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);padding:12px 16px;border-radius:16px}
+.cmMenu a{color:var(--text);white-space:normal!important;overflow-wrap:anywhere}
+.cmMenu a:hover{color:var(--aqua)}
+footer .cmMenu{flex-basis:100%}footer .cmMenu[open]>div{display:flex;gap:18px;flex-wrap:wrap}
+@media(min-width:1101px){
+ #nav .cmMenu>div{position:absolute;inset-inline-end:0;top:100%;width:220px;max-height:65vh;overflow:auto}
+ #nav{min-width:0;gap:clamp(10px,1.2vw,26px)}
+ #nav>a,#nav summary{overflow:hidden;text-overflow:ellipsis;max-width:140px;white-space:nowrap}
+}
+@media(max-width:1100px){
+ #nav .cmMenu{grid-column:1/-1}
+ #nav.open{max-height:72dvh;overflow:auto}
+ #nav.open a{white-space:normal;overflow-wrap:anywhere}
+}
+.navbar .brand b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32vw}
+.brand img{object-fit:contain}
