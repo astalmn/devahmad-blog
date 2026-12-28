@@ -26,6 +26,11 @@ def put(f,v):
 def js(d):return json.dumps(d,ensure_ascii=False,default=str,indent=2).replace('</','<\\/')
 def read(f):return json.loads((out/f'data/{f}.json').read_text())
 P=read('profile');domain=P['domain'].rstrip('/');tools=read('tools')
+import site_manager as cm
+import visual
+pref=cm.prefs
+P.update(email=pref['email'],github=pref['github'],whatsapp=pref['whatsapp'],cv=pref['cv'],intro=[pref['intro'],pref['introEn'] or pref['intro']],skills=[v.strip() for v in pref['skills'].split(',') if v.strip()])
+put('data/profile.json',js(P))
 def colorize(s,lang,_):
  try:return highlight(s,get_lexer_by_name(lang),HtmlFormatter(nowrap=True))
  except Exception:return e(s)
@@ -50,7 +55,10 @@ put('data/projects.json',js([d for d,_ in projects]));put('data/articles.json',j
 hotspot.showroom(out)
 with (out/'assets/js/app.js').open('a') as f: f.write('\n'+(out/'assets/js/orbit.js').read_text()+'\n'+(out/'assets/js/studio.js').read_text()+'\n'+(out/'assets/js/business.js').read_text())
 with (out/'assets/css/main.css').open('a') as f:
+ if re.fullmatch('#[0-9a-fA-F]{6}',pref['accent']):f.write(':root,:root[data-mode=light]{--acc:'+pref['accent']+'}')
  for css in ['portals','studio','guide','business']:f.write('\n'+(out/f'assets/css/{css}.css').read_text())
+style_url='/assets/css/main-'+hashlib.sha256((out/'assets/css/main.css').read_bytes()).hexdigest()[:12]+'.css'
+shutil.copyfile(out/'assets/css/main.css',out/style_url[1:])
 icons={'arrow':'M20 12H4m7-7-7 7 7 7','up':'M12 20V4m-7 7 7-7 7 7','ext':'M5 19 19 5M6 5h13v13','search':'M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0','theme':'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 3v18A9 9 0 0 0 12 3','menu':'M3 6h18M3 12h18M3 18h18','term':'m4 5 7 7-7 7m9-1h7','close':'m6 6 12 12M6 18 18 6','mail':'M2 5h20v14H2zM2 5l10 8L22 5','star':'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6','code':'m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18','book':'M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14','qr':'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zm12 0h2v2h4v4M15 20v1M21 14v1','binary':'M3 6h6v12H3zM14 9l3-3v12m-3 0h6','network':'M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4m-7 4v-4h14v4','color':'M12 2Q4 11 4 14a8 8 0 0 0 16 0Q20 11 12 2ZM8 14q0 3 3 4','cpu':'M5 5h14v14H5zM9 9h6v6H9zm0-7v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3','swap':'M3 8h18l-5-5m5 13H3l5 5','grid':'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z','globe':'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18M12 3q-8 9 0 18 8-9 0-18'}
 icons['download']='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'
 icons['play']='M6 4v16l13-8z'
@@ -58,6 +66,7 @@ icons['theme']='M20.9 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 10.9 11Z'
 def I(k):return f'<svg class="ico {k}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{icons[k]}"/></svg>'
 pages={'':('الرئيسية','Home'),'projects':('المشاريع','Projects'),'hotspot':('هوت سبوت','Hotspot'),'about':('عنّي','About'),'services':('الخدمات','Services'),'tools':('الأدوات','Tools'),'blog':('المدونة','Blog'),'resources':('المصادر','Resources'),'contact':('تواصل معي','Contact'),'privacy':('الخصوصية','Privacy'),'search':('البحث','Search')}
 pages.update({'track':('تتبّع طلبك','Track your order'),'stats':('إحصائيات الموقع','Site activity'),'reviews':('آراء العملاء والطلاب','Customer and student reviews'),'manage':('إدارة الطلبات والآراء','Orders and reviews')})
+pages['p']=('صفحات','Pages')
 routes=[];search=[]
 def T(a,b):return (a,b)[L]
 def name(k):return pages[k][L]
@@ -70,15 +79,21 @@ def grid(items,c=''):return f'<div class="grid {c}">'+''.join(items)+'</div>'
 def tags(items):return '<div class="tags">'+''.join(f'<span dir="auto">{e(i)}</span>' for i in items)+'</div>'
 def field(l,n,extra=''):return f'<label>{l}<input name="{n}" {extra}></label>'
 def page(path,title,body,desc='',date=None,img='/assets/cover.png',tool='',head=True):
+ title,desc,body,head,img,hidden=cm.adapt(path,title,desc,body,L,head,img)
  route=root+path+('/' if path else '');section=path.split('/')[0]
  canonical=domain+route;other=('/' if L else '/en/')+path+('/' if path else '')
  if path=='404':other=('/' if L else '/en/')+'404.html'
  file=route[1:]+'index.html' if path!='404' else ('en/' if L else '')+'404.html'
+ if hidden:
+  put(file,'<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DevAhmad</title><main dir="auto"><h1>'+T('هذه الصفحة غير متاحة','Page unavailable')+'</h1>'+a(root,name(''))+'</main></html>')
+  return
  if path not in ('404','manage'):
   routes.append(canonical)
   search.append(dict(title=title,description=desc,url=route,lang=lang,group=name(section)))
- nav=''.join(f'<a href="{url(k)}" '+('aria-current="page"' if k==section else '')+'>'+name(k)+'</a>' for k in list(pages)[:8])
+ nav=cm.links(L,path)
  brand=a(root,'<img src="/assets/icons/logo.svg" width="38" height="34" alt=""><b dir="ltr">Dev<span>Ahmad</span></b>','brand')
+ if pref['brand']!='DevAhmad' or pref['logo']!='/assets/icons/logo.svg':
+  brand=a(root,f'<img src="{cm.safe(pref["logo"])}" width="38" height="34" alt=""><b>{e(pref["brand"])}</b>','brand')
  logo=brand
  navbtn=lambda k,v,act:f'<button type="button" class="icon" aria-label="{v}" title="{v}" {act}>{I(k)}</button>'
  top=f'''<a class="skip" href="#main">{T("انتقل للمحتوى","Skip to content")}</a>
@@ -86,22 +101,22 @@ def page(path,title,body,desc='',date=None,img='/assets/cover.png',tool='',head=
  <div class="utils">{navbtn('search',name('search')+' (Ctrl K)','data-open="find"')}{navbtn('theme',T('تغيير المظهر','Theme'),'id="theme"')}
  <a class="lang" href="{other}" hreflang="{T('en','ar')}">{T('EN','عربي')}</a>
  {btn(url('contact'),name('contact')+I('ext'),'contact')}{navbtn("menu",T("القائمة","Menu"),'id="menu" aria-controls="nav" aria-expanded="false"')}</div></div></header>'''
- footer=f"""<footer><div class="wrap row">{brand}<small dir="ltr">© 2026 DevAhmad</small><div class="actions">{a(url('track'),name('track'))}{a(url('privacy'),name('privacy'))}{a(P['github'],'GitHub ↗')}<details class="extra"><summary>{T('روابط إضافية','More')}</summary><div>{a(url('hotspot/setup'),T('دليل تركيب الهوت سبوت','Hotspot installation guide'))}{a(url('reviews'),name('reviews'))}{a(url('stats'),name('stats'))}{a(url('resources'),T('مراجع التعلّم','Learning resources'))}{a('/rss.xml',T('متابعة المقالات عبر RSS','Follow via RSS'))}{cmd('ask',I('star')+T('أسئلة عن أحمد','About Ahmad'))}</div></details></div><button id="up" aria-label="{T('للأعلى','Back to top')}">{I('up')}</button></div></footer>"""
- desc=desc or P['intro'][L];data={'@context':'https://schema.org','@type':'Person','name':'Ahmad','alternateName':'DevAhmad','url':domain,'sameAs':[P['github']],'image':domain+'/assets/ahmad.webp'}
+ footer=f"""<footer><div class="wrap row">{brand}<small dir="ltr">© 2026 {e(pref["brand"])}</small>{cm.links(L,path,True)}<div class="actions">{a(url('track'),name('track'))}{a(url('privacy'),name('privacy'))}{a(P['github'],'GitHub ↗')}<details class="extra"><summary>{T('روابط إضافية','More')}</summary><div>{a(url('hotspot/setup'),T('دليل تركيب الهوت سبوت','Hotspot installation guide'))}{a(url('reviews'),name('reviews'))}{a(url('stats'),name('stats'))}{a(url('resources'),T('مراجع التعلّم','Learning resources'))}{a('/rss.xml',T('متابعة المقالات عبر RSS','Follow via RSS'))}{cmd('ask',I('star')+T('أسئلة عن أحمد','About Ahmad'))}</div></details></div><button id="up" aria-label="{T('للأعلى','Back to top')}">{I('up')}</button></div></footer>"""
+ desc=desc or P['intro'][L];data={'@context':'https://schema.org','@type':'Person','name':'Ahmad','alternateName':'DevAhmad','url':domain,'sameAs':[P['github']],'image':pref['photo'] if pref['photo'].startswith('https:') else domain+pref['photo']}
  if date:data={'@context':'https://schema.org','@type':'Article','headline':title,'datePublished':str(date),'description':desc,'image':domain+img,'author':data,'mainEntityOfPage':canonical}
- if head:
-  crumbs=a(root,name(''))+' / '+(a(url(section),name(section))+' / ' if section!=path else '')+e(title)
+ if head or (path=='' and not any(h['id']=='hero' and h['visible'] for h in cm.cfg['home'])):
+  crumbs=a(root,name(''))+' / '+(a(url(section),name(section))+' / ' if section!=path and section!='p' else '')+e(title)
   body=f'<nav class="crumb">{crumbs}</nav><div class="intro"><h1>{e(title)}</h1><p>{e(desc)}</p></div>'+body
  html=f'''<!doctype html>
 <html lang="{lang}" dir="{T("rtl","ltr")}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)} | DevAhmad</title><meta name="description" content="{e(desc)}">
+<title>{e(title)} | {e(pref["brand"])}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="ar" href="{domain}/{path+('/' if path else '')}"><link rel="alternate" hreflang="en" href="{domain}/en/{path+('/' if path else '')}">
-<meta property="og:title" content="{e(title)}"><meta property="og:type" content="{'article' if date else 'website'}"><meta property="og:url" content="{canonical}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{domain+img}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#080c17">
+<meta property="og:title" content="{e(title)}"><meta property="og:type" content="{'article' if date else 'website'}"><meta property="og:url" content="{canonical}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{e(img if img.startswith("https://") else domain+img)}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#080c17">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/icons/logo.svg"><link rel="apple-touch-icon" href="/assets/icons/icon192.png">
 <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="DevAhmad">
 <link rel="preload" as="font" href="/assets/fonts/{T('arb','inter')}.woff2" type="font/woff2" crossorigin>
-<script src="/assets/js/theme.js"></script><link rel="stylesheet" href="/assets/css/main.css">
+<script src="/assets/js/theme.js"></script><link rel="stylesheet" href="{style_url}">
 <script type="application/ld+json">{js(data)}</script><script type="module" src="/assets/js/app.js"></script>
 </head><body data-tool="{tool}">{top}<main class="wrap" id="main">{body}</main>{footer}
 <dialog aria-labelledby="dialogtitle" id="modal"><div class="row"><h2 id="dialogtitle"></h2>{navbtn('close',T("إغلاق","Close"),'id="close"')}</div><div id="panel"></div></dialog>
@@ -115,6 +130,9 @@ def page(path,title,body,desc='',date=None,img='/assets/cover.png',tool='',head=
 <body><h1><a href="{target}">{label}</a></h1></body></html>'''
  elif path=='manage':html=html.replace('<head>','<head><meta name="robots" content="noindex">')
  if path=='404':html=re.sub(r'<link rel="(canonical|alternate)"[^>]*>','',html).replace('<head>','<head><meta name="robots" content="noindex">')
+ html=visual.process(html,path,L,put,full)
+ if full and path not in ('404','manage'):
+  html=html.replace('<body data-tool=',f'<body data-owner-page="{e(path or "home")}" data-tool=',1).replace('</head>','<script defer src="/assets/js/owner82.js"></script></head>',1)
  put(file,html if full else html.replace('<body data-tool','<body data-demo data-tool'))
 translations={
 'developer-skills-ai-era':('Developer skills in the AI era','What matters after code generation, from testing to communication.'),
@@ -133,6 +151,12 @@ translations={
 'athkari':('Athkari','Daily remembrance, a digital counter and personal progress in one place.'),
 'noor-quran':('Noor Quran','Read and search the Quran, save verses and adjust the reading experience.')}
 categories=dict(zip('الذكاء الاصطناعي|مسارات البرمجة|تطوير مهني|تعلم البرمجة|الأمن البرمجي|مشاريع برمجية|تقنيات الويب'.split('|'),'AI|Careers|Professional growth|Learning|Security|Projects|Web'.split('|')))
+for d,_ in projects:
+ x=cm.cards.get(d['id'])
+ if x:
+  d.update(title=x['ar'],description=x['desc'])
+  translations[d['id']]=(x['en'] or x['ar'],x['descEn'] or x['desc'])
+put('data/projects.json',js([d for d,_ in projects]))
 def title(d):return T(d['title'],translations.get(d['id'],(d['title'],''))[0])
 def description(d):return T(d['description'],translations.get(d['id'],('',d['description']))[1])
 def cat(d):return T(d['category'],categories.get(d['category'],d['category']))
@@ -144,16 +168,24 @@ def install_app(k,kind='link'):
  if not (out/href[1:]).is_file():raise ValueError('Missing '+href)
  return f'<a class="{kind}" href="{href}" download="{slug}.apk">{I("download")} {T("تحميل APK","Download APK")}</a>'
 def project_cover(key):
- for name in (f'{key}-v77.jpg',f'{key}.jpg'):
+ if cm.cards.get(key,{}).get('cover'):return cm.cards[key]['cover']
+ for name in (f'{key}-78.webp',f'{key}-v77.jpg',f'{key}.jpg'):
   if (out/'assets/projects'/name).is_file():return '/assets/projects/'+name
  return '/assets/cover.png'
+def new_card(x):
+ link=url(x['id']);label=e(cm.text(x,L));cover=cm.safe(x['cover'] or '/assets/cover.png')
+ group='apps android' if x['listing']=='android' else 'apps web'
+ desc=e((x['descEn'] if L else '') or x['desc'])
+ extra=''.join(a(b['url'],e(cm.text(b,L)),'link') for b in x['blocks'] if b['type']=='file')
+ return f'''<article class="card pr" data-group="{group}" data-key="{x['id'].split('/')[-1]}"><a href="{link}" class="appCover"><img loading="lazy" alt="{label}" src="{cover}" style="width:100%;height:auto;object-fit:contain"></a><div class="pad"><h3>{a(link,label)}</h3><p>{desc}</p><div class="row">{a(link,T('تفاصيل المشروع','Details'),'link')}{extra}</div></div></article>'''
 def project(item):
+ if cm.custom.get('projects/'+item[0]['id'],{}).get('mode')=='hidden':return '' 
  d=item[0];id=d['id'];demo=d['demo'];link=root+d['url'][1:]
  if d.get('apk'):return labs.card(dict(d,brief=description(d)),link,T,I,tags,project_cover(id))
  photo=project_cover(id)
  status=T('أدوات ومحادثة','Tools & chat') if id=='zaka-plus' else T('جاهز للتجربة','Live demo')
  group=('android ' if id in mobile_apks else '')+'web '+('ai' if id=='zaka-plus' else 'apps')+' '+('education' if d.get('education') else '')
- return f'''<article class="card pr" data-group="{group}" data-key="{id}"><a href="{link}" class="appCover" aria-label="{e(title(d))}"><img loading="lazy" src="{photo}" width="1200" height="630" alt="{e(title(d))}"></a>
+ return f'''<article class="card pr" data-group="{group}" data-key="{id}"><a href="{link}" class="appCover" aria-label="{e(title(d))}"><img loading="lazy" src="{e(photo)}" style="display:block;width:100%;height:auto;object-fit:contain" width="1200" alt="{e(title(d))}"></a>
  <div class="pad"><div class="appName"><h3>{a(link,e(title(d).split(' — ')[0]))}</h3><small>{status}</small></div><p>{e(description(d))}</p>{tags(d['stack'][:3])}<div class="row">{a(link,T('تفاصيل المشروع','Details')+I('arrow'),'link')}{a(demo,T('جرّب الآن','Launch')+I('ext'),'link') if demo else ''}{install_app(id)}</div></div></article>'''
 def blog(item):
  d=item[0]
@@ -169,23 +201,32 @@ for L,lang in enumerate(['ar','en']):
  root=['/','/en/'][L]
  services=[('code','تطوير المواقع','Web development','مواقع شخصية وصفحات تعريفية سريعة تراعي تجربة الهاتف.','Responsive portfolios and product pages.'),('grid','تصميم الواجهات','Interface design','واجهات مرتبة ومريحة تدعم العربية والإنجليزية.','Accessible layouts in Arabic and English.'),('globe','تطبيقات الويب','Web apps','تطبيقات تفاعلية تعمل مباشرة من المتصفح.','Interactive products for the browser.'),('star','دمج الذكاء الاصطناعي','AI integration','مساعدات للمحادثة والتلخيص والبحث داخل المنتجات.','Chat, summarization and search within your product.'),('term','الأدوات البرمجية','Developer tools','أدوات مخصصة لأتمتة المهام المتكررة.','Utilities for everyday repetitive tasks.'),('network','الأنظمة المخصصة','Custom systems','تنظيم البيانات وربط الواجهات بالخدمات الخلفية.','Data workflows and backend integration.')]
  def serv(s):return a(url('contact')+'?type='+str(services.index(s))+'#request',I(s[0])+f'<h3>{s[1+L]}</h3><p>{s[3+L]}</p>','card pad tool')
- intro=f'''<section class="hero"><div class="copy"><div class="hello"><img src="/assets/ahmad.webp" width="38" height="38" alt="">{T('مرحباً، أنا أحمد','Hi, I’m Ahmad')}<i></i><span dir="ltr">DevAhmad</span></div>
+ intro=f'''<section class="hero"><div class="copy"><div class="hello"><img src="{cm.safe(pref['photo'])}" width="38" height="38" alt="">{T('مرحباً، أنا أحمد','Hi, I’m Ahmad')}<i></i><span dir="ltr">DevAhmad</span></div>
  <h1>{T('أبني تطبيقات ويب','I build web apps')}<br><em>{T('وأنظمة أذكى.','& smarter systems.')}</em></h1>
  <p>{T("مطوّر ويب ومهندس أنظمة ذكية. أحوّل الأفكار إلى تطبيقات تجمع بين بساطة الاستخدام وقوة الذكاء الاصطناعي.","Web developer and intelligent systems engineer. I turn ideas into simple, useful products with AI.")}</p>
  <div class="actions">{btn(url('projects'),T('استكشف مشاريعي','Explore my work')+I('arrow'))}{btn(url('contact'),I('mail')+name('contact'),'outline')}{cv()}</div></div>
  </section>'''
- about=f'''<div class="bio"><img loading="lazy" src="/assets/ahmad.webp" alt="{T('أحمد','Ahmad')}" width="170" height="170"><div><p>{P["intro"][L]}</p>{tags(P['skills'])}</div></div>'''
+ hero=(pref['heroEn'] if L else '') or pref['hero']
+ if hero:intro=re.sub('<h1>.*?</h1>',lambda _: '<h1>'+e(hero)+'</h1>',intro,count=1)
+ about=f'''<div class="bio"><img loading="lazy" src="{cm.safe(pref['photo'])}" alt="{T('أحمد','Ahmad')}" width="170" height="170"><div><p>{e(P["intro"][L])}</p>{tags(P['skills'])}</div></div>'''
  updates=[('noor-quran','أضفت معاينة للقراءة والبحث داخل إطار هاتف.','Try reading and search inside a phone preview.'),('athkari','جرّب المسبحة وتابع تقدّمك اليومي من المتصفح.','Use the in-browser counter to track daily progress.'),('zaka-plus','جرّب أدوات النص المحلية وواجهة المحادثة الجديدة.','Try the new workspace and offline text tools.')]
- updateList=''.join(a(url('projects/'+k),f'<b>{T(dict(zip(order,["Ask DevAhmad AI","أذكاري","نور القرآن"]))[k],translations[k][0])}</b><span>{T(x,y)}</span>'+I('arrow'),'update') for k,x,y in updates)
+ updateList=''.join(a(url('projects/'+k),f'<b>{T(dict(zip(order,["Ask DevAhmad AI","أذكاري","نور القرآن"]))[k],translations[k][0])}</b><span>{T(x,y)}</span>'+I('arrow'),'update') for k,x,y in updates if cm.custom.get('projects/'+k,{}).get('mode')!='hidden')
  cta=f'''<section class="cta row"><h2>{T('عندك فكرة مشروع؟','Have a project in mind?')}</h2>{btn(url('contact')+'#request',T('احكِ لي عنها','Tell me about it')+I('arrow'))}</section>'''
- page('',T('أحمد | تطوير الويب والذكاء الاصطناعي','Web development and AI'),intro+
- f'<a class="hs-banner" href="{url("hotspot")}"><i>{hotspot.icon("wifi")}</i><div><small dir="ltr">Hotspot Studio</small><h2>{T("جرّب شعار شبكتك على 20 تصميمًا","See your logo on 20 Hotspot designs")}</h2></div><b>{T("استكشف الواجهات","View designs")} {I("arrow")}</b></a>'+
- '<div class="bizNav">'+''.join(a(url(k),name(k)+I('arrow')) for k in ('track','reviews','stats'))+'</div>'+
- block(T('تطبيقات أندرويد','Android apps'),grid(map(project,[v for v in projects if v[0].get('apk')]),'androidGrid'))+
- block(T('مشاريعي المميزة','Featured projects'),grid(map(project,projects[:3])),more('projects',T('كل المشاريع','All projects')))+
- block(name('about'),about,more('about',T('اعرف أكثر','Read more')))+block(T('كيف أقدر أساعدك؟','How I can help'),grid(map(serv,services[:3])),more('services',T('كل الخدمات','All services')))+
- block(T('أدوات مجانية','Free tools'),grid(map(toolcard,tools[:3])),more('tools',T('كل الأدوات','All tools')))+block(T('أحدث المقالات','Latest articles'),grid(map(blog,articles[:3])),more('blog',T('كل المقالات','All articles')))+block(T('آخر تحديثات المشاريع','Project updates'),updateList)+cta,head=False)
- page('projects',name('projects'),filters([('android',T('أندرويد','Android')),('web',T('الويب','Web')),('ai',T('ذكاء اصطناعي','AI')),('apps',T('أدوات وتطبيقات','Apps & tools'))]+([('education',T('تعليمية','Learning'))] if any(d.get('education') for d,_ in projects) else []))+grid(map(project,projects)),T('استكشف تفاصيل كل تطبيق أو جرّبه من المتصفح.','Explore the work or try it in your browser.'))
+ parts={
+  'hero':intro,
+  'hotspot':f'<a class="hs-banner" href="{url("hotspot")}"><i>{hotspot.icon("wifi")}</i><div><small dir="ltr">Hotspot Studio</small><h2>{T("جرّب شعار شبكتك على 20 تصميمًا","See your logo on 20 Hotspot designs")}</h2></div><b>{T("استكشف الواجهات","View designs")} {I("arrow")}</b></a>',
+  'shortcuts':'<div class="bizNav">'+''.join(a(url(k),name(k)+I('arrow')) for k in ('track','reviews','stats'))+'</div>',
+  'android':block(T('تطبيقات أندرويد','Android apps'),grid(map(project,[v for v in projects if v[0].get('apk')]),'androidGrid')),
+  'featured':block(T('مشاريعي المميزة','Featured projects'),grid(map(project,projects[:3])),more('projects',T('كل المشاريع','All projects'))),
+  'about':block(name('about'),about,more('about',T('اعرف أكثر','Read more'))),
+  'services':block(T('كيف أقدر أساعدك؟','How I can help'),grid(map(serv,services[:3])),more('services',T('كل الخدمات','All services'))),
+  'tools':block(T('أدوات مجانية','Free tools'),grid(map(toolcard,tools[:3])),more('tools',T('كل الأدوات','All tools'))),
+  'blog':block(T('أحدث المقالات','Latest articles'),grid(map(blog,articles[:3])),more('blog',T('كل المقالات','All articles'))),
+  'news':block(T('آخر تحديثات المشاريع','Project updates'),updateList),
+  'cta':cta,
+ }
+ page('',T('أحمد | تطوير الويب والذكاء الاصطناعي','Web development and AI'),''.join(re.sub(r'^([\s]*<[a-z]+)',lambda m:m[0]+' data-part="'+v['id']+'"',parts[v['id']]) for v in cm.cfg['home'] if v['visible']),head=False)
+ page('projects',name('projects'),filters([('android',T('أندرويد','Android')),('web',T('الويب','Web')),('ai',T('ذكاء اصطناعي','AI')),('apps',T('أدوات وتطبيقات','Apps & tools'))]+([('education',T('تعليمية','Learning'))] if any(d.get('education') for d,_ in projects) else []))+grid([new_card(x) for x in cm.custom.values() if x.get('listing') in ('android','web') and x['mode']!='hidden']+list(map(project,projects))),T('استكشف تفاصيل كل تطبيق أو جرّبه من المتصفح.','Explore the work or try it in your browser.'))
  for d,body in projects:
   k=d['id'];og=project_cover(k)
   if d.get('apk'):
@@ -231,7 +272,7 @@ for L,lang in enumerate(['ar','en']):
  for t in tools:
   page('tools/'+t[0],t[L+1],'<section class="card pad bench" id="work"></section>'+more('tools',T('العودة للأدوات','All tools')),t[L+3],tool=t[0])
  options=''.join(f'<option value="{j}">{s[L+1]}</option>' for j,s in enumerate(services))
- contact=grid([a('mailto:'+P['email'],I('mail')+P['email'],'pad card link'),a(P['whatsapp'],'WhatsApp'+I('ext'),'pad card link'),a(P['github'],'GitHub'+I('ext'),'pad card link')])
+ contact=grid([a('mailto:'+P['email'],I('mail')+e(P['email']),'pad card link'),a(P['whatsapp'],'WhatsApp'+I('ext'),'pad card link'),a(P['github'],'GitHub'+I('ext'),'pad card link')])
  form=f'''<form class="card pad bench" id="request"><p class="destination">{I("mail")} {T("للتواصل مباشرة عبر واتساب أحمد","Contact Ahmad on WhatsApp")} <bdi dir="ltr">+{P["whatsapp"].split("/")[-1]}</bdi>. {T("ستراجع المسودة هنا أولًا. لا تُرسل الرسالة حتى تضغط إرسال في واتساب.","Review the draft here, then press Send in WhatsApp.")}</p>
  {field(T("الاسم","Name"),"person",'required maxlength="70" autocomplete="name" ')}
  {field(T("البريد الإلكتروني","Email"),"email",'type="email" required maxlength="150" autocomplete="email"')}
@@ -276,6 +317,8 @@ for L,lang in enumerate(['ar','en']):
   title5=(h['latin' if L else 'ar']+' · '+h['id']+' | ' if h else '')+'Hotspot Studio'
   intro5=T('جرّب شعار شبكتك على 20 واجهة مدفوعة. نستخرج الألوان على جهازك ونترك لك اختيار التعديلات.','Preview 20 paid Hotspot designs with your logo. Colors are extracted on your device and can be adjusted.')
   page(target,title5,f'<section id="studio" data-design="{slug}"><h1>{title5}</h1><p>{intro5}</p><a class="link" href="{url("hotspot/setup")}">{guideTitle}</a></section>',intro5 if not h else h['tag' if L else 'slogan'],head=False)
+ for key,x in cm.custom.items():
+  if key.startswith('p/'):page(key,cm.text(x,L),'')
  page('404','404',btn(root,name('')),T('ما لقينا الصفحة المطلوبة.','Page not found.'))
  for k,h,x,y in res:
   search.append(dict(lang=lang,title=k,group=name('resources'),url=h,description=T(x,y)))
@@ -283,6 +326,11 @@ for L,lang in enumerate(['ar','en']):
   for row in search:
    if row['url']==root+d['url'][1:]:
     row['keywords']=' '.join(d.get('tags',d.get('stack',[])))+' '+d.get('category','')+' '+d['title']+' '+translations.get(d['id'],('',''))[0]
+if full:
+ used=set()
+ for f in Path('src/content').rglob('*.md'):
+  used.update(re.findall(r'/(?:uploads|attachments)/[A-Za-z0-9_.-]+',f.read_text()))
+ put('editor/catalog.json',js(dict(pages=list(cm.catalog.values()),used=sorted(used),articles=[dict(id=x["url"].strip("/"),ar=x["title"]) for x in search if x["url"].startswith("/blog/") and x["url"]!="/blog/"],css=style_url,sizes=visual.SIZES,enums=visual.ENUM,colors=visual.COLORS)))
 put('data/search.json',js(search))
 put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+e(x)+'</loc></url>' for x in routes+[domain+'/apps/ask-devahmad/',domain+'/apps/athkari/',domain+'/apps/noor-quran/'])+'</urlset>')
 put('sitemap-index.xml',f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>{domain}/sitemap.xml</loc></sitemap></sitemapindex>')
@@ -302,6 +350,6 @@ if (out/'service-worker.js').exists():
  h=hashlib.sha256()
  for f in sorted(out.rglob('*')):
   if f.is_file():h.update(f.read_bytes())
- put('service-worker.js',(out/'service-worker.js').read_text().replace('BUILD_ID',h.hexdigest()[:12]))
+ put('service-worker.js',(out/'service-worker.js').read_text().replace('BUILD_ID',h.hexdigest()[:12]).replace('/assets/css/main.css',style_url).replace("'/assets/projects/athkari.jpg','/assets/projects/noor-quran.jpg'",','.join(repr('/assets/projects/'+k+'-78.webp') for k in order)))
 (out/'.generated').unlink()
 print(len(routes), 'pages, plus errors and apps')
