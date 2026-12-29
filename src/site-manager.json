@@ -232,6 +232,45 @@
           "0": "CSS"
         }
       }
+    },
+    "ar/contact": {
+      "dc8f4f852b7333f1": {
+        "add": [
+          "x72a58d902c6d52fe",
+          "x1dfa3bd6fae9451c"
+        ],
+        "order": [
+          "8fd6ac19f517caec",
+          "a1ed2059d909049a",
+          "x1dfa3bd6fae9451c",
+          "x72a58d902c6d52fe"
+        ]
+      },
+      "x72a58d902c6d52fe": {
+        "kind": "p",
+        "text": {
+          "0": "👀يرجى طلب رمز التتبع من الأسفل لمعرفة حالة طلبك"
+        },
+        "style": {
+          "font-family": "Plex",
+          "padding": "6",
+          "margin-bottom": "0"
+        }
+      },
+      "a1ed2059d909049a": {},
+      "x1dfa3bd6fae9451c": {
+        "kind": "p",
+        "text": {
+          "0": "ملاحــظة مــهـــمـــة"
+        },
+        "style": {
+          "font-size": "22",
+          "color": "#dc2626",
+          "font-weight": "800",
+          "text-align": "center",
+          "font-family": "Plex"
+        }
+      }
     }
   }
 }
