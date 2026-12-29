@@ -153,5 +153,85 @@
       "id": "cta",
       "visible": true
     }
-  ]
+  ],
+  "visual": {
+    "ar/home": {
+      "fbfb5846b2b71d4f": {},
+      "8df4cf3a657cd315": {
+        "text": {
+          "0": "CSS"
+        }
+      },
+      "8a13b231853092df": {
+        "text": {
+          "0": "HTML"
+        }
+      },
+      "9206594b615dbbca": {
+        "text": {
+          "0": "CSS"
+        }
+      },
+      "9932fc20ec185f9c": {
+        "text": {
+          "0": "HTML"
+        }
+      },
+      "2e4d5efabc468e37": {
+        "text": {
+          "0": "CSS"
+        }
+      },
+      "a300535d8dd5fee2": {
+        "text": {
+          "0": "HTML"
+        }
+      },
+      "bd82c3940b744070": {
+        "text": {
+          "0": ""
+        },
+        "style": {
+          "border-width": "0",
+          "border-style": "solid"
+        },
+        "hide": true
+      },
+      "5e6d61659e689a52": {
+        "order": [
+          "29f5eb370fef6c48",
+          "26712cd1728adc32",
+          "beac6284feb6d3f1",
+          "a300535d8dd5fee2",
+          "2e4d5efabc468e37",
+          "c38a12859dd7265d",
+          "eda0c5a305a1bd85",
+          "08807d7053c03946",
+          "bd82c3940b744070"
+        ]
+      }
+    },
+    "ar/projects": {
+      "668b51eb96bd629a": {
+        "text": {
+          "0": "CSS"
+        }
+      },
+      "869df68467ec70a1": {
+        "text": {
+          "0": "HTML"
+        }
+      },
+      "8757356d99fc6a46": {
+        "text": {
+          "0": "HTML"
+        }
+      },
+      "6bf2eb97e347ed3d": {
+        "text": {
+          "0": "CSS"
+        }
+      }
+    }
+  }
 }
